@@ -26,6 +26,8 @@
   let frente = 0.5;
   let alvo = 0.5;
   let rodando = false;
+  let anterior;
+  let pendentes = 0;
 
   function soltar(lado, quantas, forca = 1) {
     const { width: w, height: h } = canvas;
@@ -34,23 +36,26 @@
       particulas.push({
         x: frente * w - sentido * Math.random() * 30,
         y: Math.random() * (h + 80),
-        vx: sentido * (1 + Math.random() * 6) * forca,
-        vy: -(0.5 + Math.random() * 2.5),
+        vx: sentido * (0.5 + Math.random() * 2.5) * forca,
+        vy: -(0.2 + Math.random()),
         raio: (30 + Math.random() * 55) * Math.max(0.6, h / 700),
         vida: 1,
-        perda: (0.012 + Math.random() * 0.022) / forca,
+        perda: (0.006 + Math.random() * 0.011) / forca,
         imagem: manchas[Math.random() < 0.4 ? 0 : 1],
       });
     }
   }
 
-  function quadro() {
+  function quadro(agora) {
     // Sai do laço quando o placar não está na tela.
     if (canvas.parentElement.hidden) { rodando = false; particulas = []; return; }
+    // 1 passo = 1/60 s, para a velocidade ser a mesma em telas de 60 ou 120 Hz.
+    const passo = agora && anterior ? Math.min((agora - anterior) / (1000 / 60), 3) : 1;
+    anterior = agora;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
-    frente += (alvo - frente) * 0.08;
+    frente += (alvo - frente) * (1 - Math.pow(0.975, passo));
     const x = frente * w;
 
     ctx.globalCompositeOperation = 'source-over';
@@ -62,14 +67,16 @@
       ctx.fillRect(i ? x : 0, 0, i ? w - x : x, h);
     });
 
-    const porQuadro = Math.ceil(h / 100);
-    soltar(0, porQuadro);
-    soltar(1, porQuadro);
+    pendentes += passo * h / 200;
+    const novas = Math.floor(pendentes);
+    pendentes -= novas;
+    soltar(0, novas);
+    soltar(1, novas);
     particulas = particulas.filter((p) => p.vida > 0);
     for (const p of particulas) {
-      p.x += p.vx;
-      p.y += p.vy + Math.sin((p.y + p.x) / 30);
-      p.vida -= p.perda;
+      p.x += p.vx * passo;
+      p.y += (p.vy + Math.sin((p.y + p.x) / 60) * 0.4) * passo;
+      p.vida -= p.perda * passo;
       const r = p.raio * Math.max(p.vida, 0);
       ctx.globalAlpha = Math.min(1, p.vida * 1.6) * 0.85;
       // Mais larga que alta, para virar uma língua de fogo deitada.
@@ -84,7 +91,7 @@
     mover(posicao) {
       alvo = posicao;
       if (semMovimento.matches) frente = posicao;
-      if (!rodando) { rodando = true; frente = posicao; requestAnimationFrame(quadro); }
+      if (!rodando) { rodando = true; anterior = undefined; frente = posicao; requestAnimationFrame(quadro); }
     },
     // Labareda do lado que acabou de pontuar.
     explodir(lado) { if (!semMovimento.matches && rodando) soltar(lado, 90, 2.2); },
