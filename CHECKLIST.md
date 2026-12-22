@@ -21,6 +21,7 @@
 ## Formação de equipes
 - [x] Cadastrar e remover jogadores
 - [x] Marcar super jogadores
+- [x] Escolher times de 4 ou de 5
 - [x] Sortear times de 4, com no máximo um super por time
 - [x] Ajustar nomes dos times à mão
 - [x] Arrastar jogadores para trocar de time
