@@ -41,7 +41,7 @@
 
   window.Som = {
     toque() { tocar(520, 0, 0.09, 'triangle', 0.2, 780); },
-    sorteio() { [392, 494, 587, 784].forEach((f, i) => tocar(f, i * 0.08, 0.12, 'triangle', 0.2)); },
+    sorteio() { tocar(659, 0, 0.5, 'sine', 0.12); tocar(988, 0.12, 0.7, 'sine', 0.1); },
     // Toca o trecho de ponto.mp3; um novo ponto reinicia o áudio em vez de sobrepor.
     ponto() {
       if (!ligado) return;
