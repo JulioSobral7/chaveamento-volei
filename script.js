@@ -235,7 +235,7 @@ function telaPlacar() {
     painel.classList.toggle('venceu', vencedor === lado);
     parte('mais').disabled = vencedor !== null;
     parte('mais').onclick = () => { p.pontos[lado]++; mostrar('placar'); animarPonto(painel); window.Raio.explodir(lado);
-      window.Som.ponto(lado);
+      window.Som.ponto();
       if (V.ladoVencedor(p.pontos, estado.meta) !== null) window.Som.apito();
     };
     parte('menos').disabled = p.pontos[lado] === 0;

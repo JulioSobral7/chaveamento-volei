@@ -1,15 +1,17 @@
-// Efeitos sonoros criados na hora, sem arquivos de áudio.
+// Efeitos sonoros: o do ponto vem de ponto.mp3; os demais são criados na hora.
 (function () {
   const botao = document.getElementById('som');
   let ligado = true;
   try { ligado = localStorage.getItem('volei-som') !== 'nao'; } catch { /* sem armazenamento */ }
   let ctx;
+  const audioPonto = new Audio('ponto.mp3');
+  audioPonto.preload = 'auto';
 
   function tocar(freq, inicio, duracao, tipo = 'square', volume = 0.12, fim = freq) {
     if (!ligado) return;
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return;
-    ctx = ctx || new Audio();
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!Contexto) return;
+    ctx = ctx || new Contexto();
     ctx.resume();
     const t = ctx.currentTime + inicio;
     const osc = ctx.createOscillator();
@@ -30,6 +32,7 @@
   }
   botao.onclick = () => {
     ligado = !ligado;
+    if (!ligado) audioPonto.pause();
     try { localStorage.setItem('volei-som', ligado ? 'sim' : 'nao'); } catch { /* segue */ }
     rotulo();
     window.Som.toque();
@@ -39,10 +42,11 @@
   window.Som = {
     toque() { tocar(520, 0, 0.09, 'triangle', 0.2, 780); },
     sorteio() { [392, 494, 587, 784].forEach((f, i) => tocar(f, i * 0.08, 0.12, 'triangle', 0.2)); },
-    // Cada lado tem um tom: azul mais agudo, vermelho mais grave. Seguido da descarga do raio.
-    ponto(lado) {
-      tocar(lado === 0 ? 660 : 440, 0, 0.18, 'square', 0.12, lado === 0 ? 1320 : 880);
-      tocar(1800, 0.05, 0.22, 'sawtooth', 0.05, 90);
+    // Toca o trecho de ponto.mp3; um novo ponto reinicia o áudio em vez de sobrepor.
+    ponto() {
+      if (!ligado) return;
+      audioPonto.currentTime = 0;
+      audioPonto.play().catch(() => { /* navegador bloqueou ou não carregou */ });
     },
     apito() { [0, 0.28].forEach((t) => { tocar(2300, t, 0.22); tocar(2350, t, 0.22); }); },
     vitoria() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tocar(f, i * 0.14, i === 5 ? 0.6 : 0.14)); },
