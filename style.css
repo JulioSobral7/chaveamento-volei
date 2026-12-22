@@ -32,14 +32,21 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 .cartao small { display: block; color: #66707a; margin-bottom: 4px; }
 #campeao { background: #ffd166; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 16px; }
 #campeao strong { display: block; font-size: 2rem; }
-#placar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
-.lado-placar { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column;
-  min-height: 65vh; padding: 12px; border-radius: 16px; color: #fff; text-shadow: 0 2px 6px #000; }
-.lado-placar.azul { background: #0a1830; --fora: #1565ff; --dentro: #5fd4ff; }
-.lado-placar.vermelho { background: #2b0a0a; --fora: #e5231b; --dentro: #ffa62b; }
+/* O placar toma a janela inteira: metade azul, metade vermelha. */
+#tela-placar { position: fixed; inset: 0; z-index: 10; overflow: hidden; color: #fff; text-align: center;
+  background: linear-gradient(90deg, #0a1830 50%, #2b0a0a 50%); }
+#placar { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 100%; }
+.lado-placar { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 0;
+  padding: 48px 12px 112px; text-shadow: 0 2px 6px #000; }
+.lado-placar.azul { --fora: #1565ff; --dentro: #5fd4ff; }
+.lado-placar.vermelho { --fora: #e5231b; --dentro: #ffa62b; }
+#info { position: absolute; z-index: 1; top: 0; left: 0; right: 0; margin: 0; padding: 12px; text-shadow: 0 1px 4px #000; }
+#rodape { position: absolute; z-index: 1; bottom: 0; left: 0; right: 0; padding: 8px 12px; }
+#aviso:empty { display: none; }
+#tela-placar #aviso { margin: 0 0 6px; color: #ffd166; font-size: 1.3rem; text-shadow: 0 2px 6px #000; }
 .lado-placar .nome { font-size: 1.4rem; font-weight: bold; overflow-wrap: anywhere; }
 .lado-placar .pontos { flex: 1; display: grid; place-items: center;
-  font-size: clamp(5rem, 24vw, 12rem); font-weight: 900; line-height: 1; }
+  font-size: min(28vw, 36vh); font-weight: 900; line-height: 1; }
 .lado-placar button { width: 100%; margin: 4px 0; text-shadow: none; }
 .lado-placar .mais { font-size: 2rem; padding: 24px; background: #fff; color: #111; font-weight: bold; }
 .lado-placar .menos { background: #0008; }
@@ -51,7 +58,7 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 .chama .fora { fill: var(--fora); }
 .chama .dentro { fill: var(--dentro); animation-duration: .6s; animation-delay: -.3s; }
 @keyframes tremer { from { transform: scale(1, .93) skewX(-3deg); } to { transform: scale(1.04, 1.04) skewX(3deg); } }
-.lado-placar.venceu { outline: 5px solid #ffd166; outline-offset: -5px; }
+.lado-placar.venceu { box-shadow: inset 0 0 0 8px #ffd166; }
 .lado-placar.venceu .pontos { animation: festejar .7s ease-in-out infinite alternate; }
 @keyframes festejar { to { transform: scale(1.15) rotate(4deg); color: #ffd166; } }
 .voa { position: absolute; left: 50%; top: 45%; font-size: 3rem; font-weight: 900; pointer-events: none; }
