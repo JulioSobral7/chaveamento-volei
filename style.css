@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 960px; padding: 16px; font-family: system-ui, sans-serif;
+  background: #fdf6e3; color: #1f2933; }
+[hidden] { display: none !important; }
+label { display: block; margin: 12px 0; }
+textarea, select, input { font: inherit; padding: 8px; }
+textarea { width: 100%; }
+button { font: inherit; padding: 12px 18px; margin: 4px 4px 4px 0; border: 0; border-radius: 8px;
+  background: #0b6e8f; color: #fff; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+button.secundario { background: #e4ddc8; color: #1f2933; }
+.erro, #aviso { color: #b23a1d; font-weight: bold; }
+.grade { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.cartao { background: #fff; border-radius: 8px; padding: 12px; }
+.cartao input, .cartao textarea { width: 100%; margin-bottom: 6px; }
+#chave { display: flex; gap: 16px; overflow-x: auto; }
+.rodada { display: flex; flex-direction: column; justify-content: space-around; gap: 12px; min-width: 220px; }
+.rodada h2 { font-size: 1rem; margin: 0; }
+.lado { display: flex; justify-content: space-between; gap: 8px; }
+.lado.venceu { font-weight: bold; }
+.cartao small { display: block; color: #66707a; margin-bottom: 4px; }
+#campeao { background: #ffd166; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 16px; }
+#campeao strong { display: block; font-size: 2rem; }
+#placar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; }
+#placar .pontos { font-size: clamp(4rem, 22vw, 10rem); font-weight: bold; line-height: 1.1; }
+#placar button { width: 100%; margin: 4px 0; }
+#placar .mais { font-size: 2rem; padding: 24px; }

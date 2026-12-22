@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vôlei de Areia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Vôlei de Areia</h1>
+
+  <section id="tela-jogadores">
+    <label for="nomes">Jogadores (um por linha; nível de 1 a 5 é opcional, ex.: <b>Ana, 5</b>)</label>
+    <textarea id="nomes" rows="14"></textarea>
+    <p id="contagem" aria-live="polite"></p>
+    <label id="campo-qtd" hidden>Quantidade de times <select id="qtd"></select></label>
+    <button id="sortear" disabled>Sortear times</button>
+  </section>
+
+  <section id="tela-times" hidden>
+    <p>Para trocar jogadores, edite os nomes (um por linha). Cada time deve ter 4 ou 5.</p>
+    <div id="times" class="grade"></div>
+    <p id="erro-times" class="erro" role="alert"></p>
+    <label>Partida até <select id="meta"><option>12</option><option selected>15</option></select></label>
+    <label>Avisar troca de lado a cada
+      <select id="troca"><option value="0">não avisar</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select>
+      pontos</label>
+    <button id="gerar">Gerar chaveamento</button>
+    <button id="resortear" class="secundario">Sortear de novo</button>
+    <button id="voltar" class="secundario">Voltar aos nomes</button>
+  </section>
+
+  <section id="tela-chave" hidden>
+    <div id="campeao" hidden></div>
+    <div id="chave"></div>
+    <button id="novo" class="secundario">Novo torneio</button>
+  </section>
+
+  <section id="tela-placar" hidden>
+    <p id="info"></p>
+    <div id="placar"></div>
+    <p id="aviso" aria-live="assertive"></p>
+    <button id="confirmar" hidden>Confirmar vencedor</button>
+    <button id="fechar" class="secundario">Voltar à chave</button>
+  </section>
+
+  <script src="logic.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,47 +1,50 @@
 # Chaveamento de Vôlei de Areia - Checklist
 
 ## Regras definidas
-- Vôlei de areia, times de 4 jogadores
-- Partidas até 15 ou 12 pontos (configurável)
+- Vôlei de areia, times de 4 ou 5 jogadores
+- Lista com 12 a 20 nomes, em geral
+- Um jogo por confronto, até 15 ou 12, com 2 pontos de vantagem
 - Hospedagem: GitHub Pages (HTML, CSS e JavaScript puros)
 
-## A confirmar (sugestão inicial entre parênteses)
-- [ ] Vitória exige 2 pontos de vantagem? (sim, com opção de desligar)
-- [ ] Set único ou melhor de 3? (set único)
-- [ ] Formato do torneio (eliminatória simples)
-- [ ] Um aparelho só ou acompanhamento ao vivo? (um aparelho)
-- [ ] O que fazer quando sobram jogadores? (avisar e deixar ajustar à mão)
+## A confirmar (o que o app faz hoje)
+- [ ] Formato do torneio (eliminatória simples, folgas sorteadas)
+- [ ] Acompanhamento ao vivo em vários celulares? (não, um aparelho só)
+- [ ] Troca de lado (aviso a cada 5 pontos, ajustável)
+- [ ] Há disputa de 3º lugar? (não)
 
 ## Estrutura
-- [ ] Criar `index.html`, `style.css` e `script.js`
-- [ ] Layout que funcione bem no celular
+- [x] Criar `index.html`, `style.css` e `script.js`
+- [x] Layout que funcione bem no celular
 
 ## Formação de equipes
-- [ ] Cadastrar e remover jogadores
-- [ ] Informar o nível de cada jogador (opcional)
-- [ ] Sortear times de 4, equilibrando por nível
-- [ ] Ajustar times e nomes à mão
+- [x] Cadastrar e remover jogadores
+- [x] Informar o nível de cada jogador (opcional)
+- [x] Sortear times de 4, equilibrando por nível
+- [x] Ajustar times e nomes à mão
 
 ## Chaveamento
-- [ ] Gerar a chave a partir dos times
-- [ ] Tratar número ímpar de times (folgas)
-- [ ] Mostrar a chave na tela
-- [ ] Avançar o vencedor automaticamente
+- [x] Gerar a chave a partir dos times
+- [x] Tratar número ímpar de times (folgas)
+- [x] Mostrar a chave na tela
+- [x] Avançar o vencedor automaticamente
 
 ## Placar
-- [ ] Escolher partida até 15 ou 12
-- [ ] Botões grandes de +1 e -1
-- [ ] Detectar o fim da partida e confirmar o vencedor
-- [ ] Avisar a troca de lado (definir a cada quantos pontos)
+- [x] Escolher partida até 15 ou 12
+- [x] Botões grandes de +1 e -1
+- [x] Detectar o fim da partida e confirmar o vencedor
+- [x] Avisar a troca de lado (ajustável)
 
 ## Resultado
-- [ ] Tela de campeão
-- [ ] Botão para começar um novo torneio
+- [x] Tela de campeão
+- [x] Botão para começar um novo torneio
 
 ## Dados
-- [ ] Salvar o torneio no navegador (`localStorage`)
+- [x] Salvar o torneio no navegador (`localStorage`)
 
 ## Publicação
 - [ ] Testar no computador e no celular
 - [ ] Tornar o repositório público (exigido pelo Pages no plano gratuito)
 - [ ] Ativar o GitHub Pages
+
+## Testes
+- Abrir `test.html` no navegador

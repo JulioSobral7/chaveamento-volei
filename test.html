@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Testes</title>
+<pre id="saida">Falhou antes de terminar (veja o console).</pre>
+<script src="logic.js"></script>
+<script>
+const assert = (c, m = 'falhou') => { if (!c) throw new Error(m); };
+assert.ok = assert;
+assert.strictEqual = (a, b) => assert(a === b, `${a} !== ${b}`);
+assert.deepStrictEqual = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));
+const V = window.Volei;
+try {
+assert.deepStrictEqual(V.lerJogadores('1. Ana\n\n2 - Bia, 5\nCaio'),
+  [{ nome: 'Ana', nivel: 3 }, { nome: 'Bia', nivel: 5 }, { nome: 'Caio', nivel: 3 }]);
+
+for (let n = 12; n <= 20; n++) {
+  const jogadores = Array.from({ length: n }, (_, i) => ({ nome: 'J' + i, nivel: 1 + (i % 5) }));
+  assert.ok(V.opcoesDeTimes(n).length > 0);
+  for (const k of V.opcoesDeTimes(n)) {
+    const times = V.sortearTimes(jogadores, k);
+    assert.strictEqual(new Set(times.flatMap((t) => t.jogadores)).size, n);
+    assert.ok(times.every((t) => t.jogadores.length === 4 || t.jogadores.length === 5));
+  }
+}
+assert.deepStrictEqual(V.opcoesDeTimes(11), []);
+assert.deepStrictEqual(V.opcoesDeTimes(20), [4, 5]);
+
+assert.strictEqual(V.ladoVencedor([15, 14], 15), null);
+assert.strictEqual(V.ladoVencedor([16, 14], 15), 0);
+assert.strictEqual(V.ladoVencedor([10, 12], 12), 1);
+
+for (let k = 2; k <= 8; k++) {
+  const rodadas = V.gerarChave(k);
+  let jogos = 0;
+  rodadas.forEach((rodada, r) => rodada.forEach((p, i) => {
+    if (p.folga) return;
+    assert.ok(!p.times.includes(null), `k=${k}: partida sem time`);
+    p.pontos = [15, 3];
+    assert.ok(V.confirmarVencedor(rodadas, r, i, 15));
+    jogos++;
+  }));
+  assert.strictEqual(jogos, k - 1);
+}
+
+const chave = V.gerarChave(4);
+chave[0][0].pontos = [12, 2];
+V.confirmarVencedor(chave, 0, 0, 12);
+assert.ok(V.reabrir(chave, 0, 0));
+assert.strictEqual(chave[1][0].times[0], null);
+document.getElementById('saida').textContent = 'Todos os testes passaram';
+} catch (e) { document.getElementById('saida').textContent = 'ERRO: ' + e.message; }
+</script>
