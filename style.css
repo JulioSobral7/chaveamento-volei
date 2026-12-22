@@ -67,7 +67,6 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 #info, #rodape { pointer-events: none; }
 #rodape button { pointer-events: auto; }
 #batalha { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lado-placar.venceu { box-shadow: inset 0 0 0 8px #ffd166; }
 .lado-placar.venceu .pontos { animation: festejar .7s ease-in-out infinite alternate; }
 @keyframes festejar { to { transform: scale(1.15) rotate(4deg); color: #ffd166; } }
 .voa { position: absolute; left: 50%; top: 45%; font-size: 3rem; font-weight: 900; pointer-events: none; }
