@@ -1,10 +1,10 @@
 * { box-sizing: border-box; }
-/* Praia: céu, mar e areia ao fundo, fixos enquanto a página rola. */
-html { min-height: 100%; background: #f6c453; }
+/* Praia: foto fixa enquanto a página rola (crédito no rodapé). */
+html { min-height: 100%; background: #1c4f8a; }
 body { margin: 0 auto; max-width: 960px; min-height: 100vh; padding: 16px; font-family: system-ui, sans-serif; color: #1f2933; }
-body::before { content: ''; position: fixed; inset: 0; z-index: -2; background:
-  radial-gradient(circle at 12% 12%, #fff6b0 0 34px, #ffd93d 36px 52px, #ffd93d55 54px 80px, transparent 82px),
-  linear-gradient(180deg, #3fb8ef 0%, #c6efff 46%, #13a3b5 46%, #4fd0cf 58%, #ffe9a8 58%, #f6c453 100%); }
+body::before { content: ''; position: fixed; inset: 0; z-index: -2; background: url(praia.jpg) center bottom / cover no-repeat; }
+.credito { width: fit-content; margin: 16px auto 0; padding: 2px 8px; border-radius: 6px; background: #000a; color: #fff; font-size: .75rem; }
+.credito a { color: inherit; }
 h1 { text-align: center; color: #fff; font-size: 2.4rem; font-style: italic; text-shadow: 3px 3px 0 #e5402f, 6px 6px 0 #1d6fe0; }
 section:not(#tela-placar) { background: #fffdf5e6; border: 3px solid #2b2140; border-radius: 20px; padding: 16px;
   box-shadow: 6px 6px 0 #2b214055; }

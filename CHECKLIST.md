@@ -42,6 +42,7 @@
 - [x] Botão para começar um novo torneio
 
 ## Visual e som
+- [x] Foto real de fundo (CC BY 2.0, com crédito)
 - [x] Tema de praia e atletas originais na tela inicial
 - [x] Efeitos sonoros com botão para desligar
 
