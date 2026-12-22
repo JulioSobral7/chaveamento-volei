@@ -25,6 +25,7 @@ function el(tag, props = {}, ...filhos) {
 
 function mostrar(tela) {
   estado.tela = tela;
+  document.body.dataset.tela = tela;
   salvar();
   for (const t of ['jogadores', 'escolha', 'times', 'chave', 'placar']) $('tela-' + t).hidden = t !== tela;
   ({ jogadores: telaJogadores, escolha: telaEscolha, times: telaTimes, chave: telaChave, placar: telaPlacar })[tela]();
@@ -71,6 +72,7 @@ function sortear() {
   const nomes = V.lerJogadores(estado.nomes);
   const k = Number($('qtd').value);
   estado.times = V.sortearTimes(nomes, estado.supers, k);
+  window.Som.sorteio();
   mostrar('times');
 }
 
@@ -85,7 +87,7 @@ function telaEscolha() {
   $('disponiveis').replaceChildren(...nomes.filter((n) => !escolhas.includes(n)).map((n) => el('button', {
     textContent: rotulo(n),
     disabled: !V.podeEscolher(nomes, supers, k, escolhas, n),
-    onclick() { estado.escolhas.push(n); mostrar('escolha'); } })));
+    onclick() { estado.escolhas.push(n); window.Som.toque(); mostrar('escolha'); } })));
   $('escolhidos').replaceChildren(...V.montarEscolhidos(k, escolhas).map((t, i) => el('div',
     { className: 'cartao' + (!acabou && i === vez ? ' da-vez' : '') },
     el('strong', { textContent: t.nome }),
@@ -232,7 +234,10 @@ function telaPlacar() {
     parte('pontos').textContent = p.pontos[lado];
     painel.classList.toggle('venceu', vencedor === lado);
     parte('mais').disabled = vencedor !== null;
-    parte('mais').onclick = () => { p.pontos[lado]++; mostrar('placar'); animarPonto(painel); window.Raio.explodir(lado); };
+    parte('mais').onclick = () => { p.pontos[lado]++; mostrar('placar'); animarPonto(painel); window.Raio.explodir(lado);
+      window.Som.ponto(lado);
+      if (V.ladoVencedor(p.pontos, estado.meta) !== null) window.Som.apito();
+    };
     parte('menos').disabled = p.pontos[lado] === 0;
     parte('menos').onclick = () => { p.pontos[lado]--; mostrar('placar'); };
   });
@@ -258,6 +263,7 @@ $('resortear').onclick = () => {
   const k = estado.times.length;
   const nomes = V.lerJogadores(estado.nomes);
   estado.times = V.sortearTimes(nomes, estado.supers, k);
+  window.Som.sorteio();
   mostrar('times');
 };
 $('voltar').onclick = () => mostrar('jogadores');
@@ -266,6 +272,7 @@ $('fechar').onclick = () => mostrar('chave');
 $('confirmar').onclick = () => {
   const [r, i] = estado.atual;
   V.confirmarVencedor(estado.rodadas[r][i], estado.meta);
+  if (V.campeoes(estado.times.length, estado.rodadas).length) window.Som.vitoria();
   mostrar('chave');
 };
 $('novo').onclick = () => {

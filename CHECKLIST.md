@@ -41,6 +41,10 @@
 - [x] Tela de campeão
 - [x] Botão para começar um novo torneio
 
+## Visual e som
+- [x] Tema de praia e atletas originais na tela inicial
+- [x] Efeitos sonoros com botão para desligar
+
 ## Dados
 - [x] Salvar o torneio no navegador (`localStorage`)
 
