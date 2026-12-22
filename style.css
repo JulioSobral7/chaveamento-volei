@@ -38,8 +38,6 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 #placar { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 100%; }
 .lado-placar { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 0;
   padding: 48px 12px 112px; text-shadow: 0 2px 6px #000; }
-.lado-placar.azul { --fora: #1565ff; --dentro: #5fd4ff; }
-.lado-placar.vermelho { --fora: #e5231b; --dentro: #ffa62b; }
 #info { position: absolute; z-index: 1; top: 0; left: 0; right: 0; margin: 0; padding: 12px; text-shadow: 0 1px 4px #000; }
 #rodape { position: absolute; z-index: 1; bottom: 0; left: 0; right: 0; padding: 8px 12px; }
 #aviso:empty { display: none; }
@@ -51,19 +49,13 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 .lado-placar .mais { font-size: 2rem; padding: 24px; background: #fff; color: #111; font-weight: bold; }
 .lado-placar .menos { background: #0008; }
 .lado-placar .mais:active { transform: scale(.94); }
-.chama { position: absolute; z-index: -1; left: 0; bottom: 0; width: 100%;
-  height: calc(6% + var(--nivel, 0) * 94%); transition: height .6s cubic-bezier(.3, 1.6, .5, 1);
-  filter: drop-shadow(0 0 14px var(--fora)); }
-.chama path { transform-origin: bottom; animation: tremer .9s ease-in-out infinite alternate; }
-.chama .fora { fill: var(--fora); }
-.chama .dentro { fill: var(--dentro); animation-duration: .6s; animation-delay: -.3s; }
-@keyframes tremer { from { transform: scale(1, .93) skewX(-3deg); } to { transform: scale(1.04, 1.04) skewX(3deg); } }
+#batalha { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lado-placar.venceu { box-shadow: inset 0 0 0 8px #ffd166; }
 .lado-placar.venceu .pontos { animation: festejar .7s ease-in-out infinite alternate; }
 @keyframes festejar { to { transform: scale(1.15) rotate(4deg); color: #ffd166; } }
 .voa { position: absolute; left: 50%; top: 45%; font-size: 3rem; font-weight: 900; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-  .chama, .chama path, .lado-placar .pontos { animation: none !important; transition: none; }
+  .lado-placar .pontos { animation: none !important; transition: none; }
 }
 table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 12px; }
 th, td { padding: 8px; text-align: center; border-bottom: 1px solid #e4ddc8; }
