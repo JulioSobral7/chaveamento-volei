@@ -9,12 +9,14 @@
     return a;
   }
 
-  // Um nome por linha. Aceita "1. Ana", "2 - Bia".
+  // Só conta linhas numeradas ("1. Ana", "2) Bia", "3 - Caio"); o resto da mensagem é ignorado.
+  // O (?!\d) evita que uma data como "22.12" vire jogador.
   function lerJogadores(texto) {
     return texto.split('\n').map((linha) => {
       // Tira emojis (ex.: ✅) e caracteres invisíveis que vêm do WhatsApp.
       const limpa = linha.replace(/[\p{Extended_Pictographic}\p{Cf}\uFE0F]/gu, '');
-      return limpa.trim().replace(/^\d+\s*[.)\-–]\s*/, '').trim();
+      const numerada = limpa.trim().match(/^\d{1,3}\s*[.)\-–](?!\d)(.*)$/);
+      return numerada ? numerada[1].trim() : '';
     }).filter(Boolean);
   }
 

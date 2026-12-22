@@ -10,7 +10,10 @@ assert.strictEqual = (a, b) => assert(a === b, `${a} !== ${b}`);
 assert.deepStrictEqual = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));
 const V = window.Volei;
 try {
-assert.deepStrictEqual(V.lerJogadores('1. Ana\n\n2 - Bia\nCaio'), ['Ana', 'Bia', 'Caio']);
+assert.deepStrictEqual(V.lerJogadores('1. Ana\n\n2 - Bia\n3)Caio'), ['Ana', 'Bia', 'Caio']);
+assert.deepStrictEqual(
+  V.lerJogadores('Vôlei sábado 🏐\n22.12 às 9h\n19:00 - 21:00\nLevar água\n\n1. Leila\n2.\n3. Renato ✅\nLista de espera'),
+  ['Leila', 'Renato']);
 assert.deepStrictEqual(
   V.lerJogadores('3. Gilberto ✅\n8. Antonio✅ \n13. Edvaldo  \n15. thi'),
   ['Gilberto', 'Antonio', 'Edvaldo', 'thi']);
