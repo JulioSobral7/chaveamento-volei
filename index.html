@@ -51,7 +51,28 @@
 
   <section id="tela-placar" hidden>
     <p id="info"></p>
-    <div id="placar"></div>
+    <div id="placar">
+      <div class="lado-placar azul">
+        <svg class="chama" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="fora" d="M0 100V45C8 40 6 25 13 12C16 28 25 30 27 42C30 30 28 14 40 0C40 20 55 24 54 40C60 32 58 20 67 10C68 28 80 30 79 44C84 36 83 26 90 18C90 32 100 36 100 48V100Z"/>
+          <path class="dentro" d="M0 100V70C10 66 10 52 18 42C20 58 30 58 33 68C38 56 34 42 48 28C49 48 62 50 62 66C70 58 66 48 76 38C76 56 90 56 89 70C94 66 95 58 100 54V100Z"/>
+        </svg>
+        <div class="nome"></div>
+        <div class="pontos" aria-live="polite"></div>
+        <button class="mais">+1</button>
+        <button class="menos">-1</button>
+      </div>
+      <div class="lado-placar vermelho">
+        <svg class="chama" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="fora" d="M0 100V45C8 40 6 25 13 12C16 28 25 30 27 42C30 30 28 14 40 0C40 20 55 24 54 40C60 32 58 20 67 10C68 28 80 30 79 44C84 36 83 26 90 18C90 32 100 36 100 48V100Z"/>
+          <path class="dentro" d="M0 100V70C10 66 10 52 18 42C20 58 30 58 33 68C38 56 34 42 48 28C49 48 62 50 62 66C70 58 66 48 76 38C76 56 90 56 89 70C94 66 95 58 100 54V100Z"/>
+        </svg>
+        <div class="nome"></div>
+        <div class="pontos" aria-live="polite"></div>
+        <button class="mais">+1</button>
+        <button class="menos">-1</button>
+      </div>
+    </div>
     <p id="aviso" aria-live="assertive"></p>
     <button id="confirmar" hidden>Confirmar vencedor</button>
     <button id="fechar" class="secundario">Voltar aos jogos</button>

@@ -34,6 +34,7 @@
 ## Placar
 - [x] Escolher partida até 15 ou 12
 - [x] Botões grandes de +1 e -1
+- [x] Lados azul e vermelho, chamas que crescem e animação a cada ponto
 - [x] Detectar o fim da partida e confirmar o vencedor
 
 ## Resultado

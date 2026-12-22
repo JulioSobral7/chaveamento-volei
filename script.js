@@ -201,18 +201,35 @@ function telaChave() {
   }
 }
 
+// Número que "pula" e um +1 subindo, a cada ponto marcado.
+function animarPonto(painel) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  painel.querySelector('.pontos').animate(
+    [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }],
+    { duration: 350, easing: 'ease-out' });
+  const voa = el('span', { className: 'voa', textContent: '+1' });
+  painel.append(voa);
+  voa.animate([{ transform: 'translate(-50%, 0)', opacity: 1 }, { transform: 'translate(-50%, -160px)', opacity: 0 }],
+    { duration: 700, easing: 'ease-out' }).onfinish = () => voa.remove();
+}
+
+// Atualiza os painéis sem recriá-los, para as chamas crescerem de forma contínua.
 function telaPlacar() {
   const [r, i] = estado.atual;
   const p = estado.rodadas[r][i];
   const vencedor = V.ladoVencedor(p.pontos, estado.meta);
   $('info').textContent = `Rodada ${r + 1}: até ${estado.meta}, com 2 pontos de vantagem`;
-  $('placar').replaceChildren(...p.times.map((t, lado) => el('div', { className: 'cartao' },
-    el('div', { textContent: nomeDoTime(t) }),
-    el('div', { className: 'pontos', textContent: p.pontos[lado] }),
-    el('button', { textContent: '+1', className: 'mais', disabled: vencedor !== null,
-      onclick() { p.pontos[lado]++; mostrar('placar'); } }),
-    el('button', { textContent: '-1', className: 'secundario', disabled: p.pontos[lado] === 0,
-      onclick() { p.pontos[lado]--; mostrar('placar'); } }))));
+  document.querySelectorAll('.lado-placar').forEach((painel, lado) => {
+    const parte = (classe) => painel.querySelector('.' + classe);
+    parte('nome').textContent = nomeDoTime(p.times[lado]);
+    parte('pontos').textContent = p.pontos[lado];
+    painel.style.setProperty('--nivel', Math.min(p.pontos[lado] / estado.meta, 1));
+    painel.classList.toggle('venceu', vencedor === lado);
+    parte('mais').disabled = vencedor !== null;
+    parte('mais').onclick = () => { p.pontos[lado]++; mostrar('placar'); animarPonto(painel); };
+    parte('menos').disabled = p.pontos[lado] === 0;
+    parte('menos').onclick = () => { p.pontos[lado]--; mostrar('placar'); };
+  });
   $('aviso').textContent = vencedor !== null
     ? `Fim de jogo: ${nomeDoTime(p.times[vencedor])} venceu!` : '';
   $('confirmar').hidden = vencedor === null;
