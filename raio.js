@@ -52,6 +52,7 @@
         cor: Math.random() < 0.25 ? '#ffd166' : CORES[vitoria] });
     }
     carga = 2.5;
+    window.Som.impacto();
     canvas.parentElement.animate(
       [0, -22, 20, -16, 12, -8, 4, 0].map((d) => ({ transform: `translate(${d}px, ${-d / 2}px) scale(1.06)` })),
       { duration: 650 });

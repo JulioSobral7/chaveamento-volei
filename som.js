@@ -49,6 +49,12 @@
       audioPonto.play().catch(() => { /* navegador bloqueou ou não carregou */ });
     },
     apito() { [0, 0.28].forEach((t) => { tocar(2300, t, 0.22); tocar(2350, t, 0.22); }); },
+    // Estrondo grave. A onda triangular ajuda a ser ouvido em alto-falante de celular.
+    impacto() {
+      tocar(150, 0, 0.9, 'sine', 0.45, 35);
+      tocar(260, 0, 0.45, 'triangle', 0.3, 50);
+      tocar(90, 0.08, 0.7, 'square', 0.06, 30);
+    },
     vitoria() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tocar(f, i * 0.14, i === 5 ? 0.6 : 0.14)); },
   };
 })();
