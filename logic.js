@@ -9,17 +9,13 @@
     return a;
   }
 
-  // Um nome por linha. Aceita "1. Ana", "2 - Bia" e nível opcional: "Caio, 5".
+  // Um nome por linha. Aceita "1. Ana", "2 - Bia".
   function lerJogadores(texto) {
     return texto.split('\n').map((linha) => {
       // Tira emojis (ex.: ✅) e caracteres invisíveis que vêm do WhatsApp.
       const limpa = linha.replace(/[\p{Extended_Pictographic}\p{Cf}\uFE0F]/gu, '');
-      let nome = limpa.trim().replace(/^\d+\s*[.)\-–]\s*/, '');
-      let nivel = 3;
-      const m = nome.match(/^(.*?)\s*[,;]\s*([1-5])$/);
-      if (m) { nome = m[1]; nivel = Number(m[2]); }
-      return { nome: nome.trim(), nivel };
-    }).filter((j) => j.nome);
+      return limpa.trim().replace(/^\d+\s*[.)\-–]\s*/, '').trim();
+    }).filter(Boolean);
   }
 
   // Quantidades de times possíveis com 4 ou 5 jogadores em cada.
@@ -29,22 +25,22 @@
     return opcoes;
   }
 
-  function sortearTimes(jogadores, k, rand = Math.random) {
-    const n = jogadores.length;
+  // No máximo um super jogador por time.
+  function sortearTimes(nomes, supers, k, rand = Math.random) {
+    const n = nomes.length;
     if (!opcoesDeTimes(n).includes(k)) throw new Error('Quantidade de times inválida');
+    const fortes = embaralhar(nomes.filter((j) => supers.includes(j)), rand);
+    if (fortes.length > k) throw new Error('Há mais super jogadores do que times');
     const vagas = embaralhar(
       Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0)), rand);
-    const times = vagas.map(() => ({ jogadores: [], soma: 0 }));
-    // Do mais forte ao mais fraco, sempre no time com menor soma que ainda tem vaga.
-    const fila = embaralhar(jogadores, rand).sort((a, b) => b.nivel - a.nivel);
-    for (const j of fila) {
-      const alvo = times
-        .filter((t, i) => t.jogadores.length < vagas[i])
-        .sort((a, b) => a.soma - b.soma || a.jogadores.length - b.jogadores.length)[0];
-      alvo.jogadores.push(j.nome);
-      alvo.soma += j.nivel;
-    }
-    return times.map((t, i) => ({ nome: 'Time ' + (i + 1), jogadores: t.jogadores }));
+    const times = vagas.map(() => []);
+    const destinos = embaralhar([...Array(k).keys()], rand);
+    fortes.forEach((j, i) => times[destinos[i]].push(j));
+    const resto = embaralhar(nomes.filter((j) => !supers.includes(j)), rand);
+    times.forEach((t, i) => {
+      t.push(...resto.splice(0, vagas[i] - t.length));
+    });
+    return times.map((t, i) => ({ nome: 'Time ' + (i + 1), jogadores: embaralhar(t, rand) }));
   }
 
   // Eliminatória simples. Cada partida tem dois lados (índice do time ou null).

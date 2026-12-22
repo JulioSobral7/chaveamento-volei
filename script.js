@@ -2,7 +2,7 @@ const V = window.Volei;
 const $ = (id) => document.getElementById(id);
 const CHAVE_SALVA = 'volei-areia';
 
-let estado = { tela: 'jogadores', nomes: '', times: [], rodadas: [], meta: 15, troca: 5, atual: null };
+let estado = { tela: 'jogadores', nomes: '', times: [], rodadas: [], supers: [], meta: 15, atual: null };
 try {
   estado = { ...estado, ...JSON.parse(localStorage.getItem(CHAVE_SALVA)) };
 } catch { /* sem dados salvos ou armazenamento bloqueado */ }
@@ -31,28 +31,47 @@ function telaJogadores() {
 }
 
 function atualizarContagem() {
-  const jogadores = V.lerJogadores($('nomes').value);
-  const opcoes = V.opcoesDeTimes(jogadores.length);
+  const nomes = V.lerJogadores($('nomes').value);
+  $('campo-supers').hidden = nomes.length === 0;
+  $('supers').replaceChildren(...[...new Set(nomes)].map((nome) => el('label', {},
+    el('input', { type: 'checkbox', checked: estado.supers.includes(nome),
+      onchange(e) {
+        estado.supers = estado.supers.filter((s) => s !== nome);
+        if (e.target.checked) estado.supers.push(nome);
+        salvar();
+        atualizarBotao(nomes);
+      } }),
+    ' ' + nome)));
+  atualizarBotao(nomes);
+}
+
+function atualizarBotao(nomes) {
+  const fortes = nomes.filter((n) => estado.supers.includes(n)).length;
+  const porTamanho = V.opcoesDeTimes(nomes.length);
+  const opcoes = porTamanho.filter((k) => k >= fortes);
+  const repetido = nomes.find((n, i) => nomes.indexOf(n) !== i);
   const anterior = Number($('qtd').value);
   $('qtd').replaceChildren(...opcoes.map((k) => el('option', { textContent: k })));
   if (opcoes.includes(anterior)) $('qtd').value = anterior;
   $('campo-qtd').hidden = opcoes.length < 2;
-  $('sortear').disabled = opcoes.length === 0;
-  $('contagem').textContent = `${jogadores.length} jogador(es). ` +
-    (opcoes.length ? '' : 'Não dá para formar pelo menos 2 times de 4 ou 5.');
+  $('sortear').disabled = opcoes.length === 0 || Boolean(repetido);
+  let problema = '';
+  if (repetido) problema = `Nome repetido: ${repetido}. Diferencie, por exemplo com o sobrenome.`;
+  else if (!porTamanho.length) problema = 'Não dá para formar pelo menos 2 times de 4 ou 5.';
+  else if (!opcoes.length) problema = `Cabem no máximo ${porTamanho.at(-1)} super jogadores.`;
+  $('contagem').textContent = `${nomes.length} jogador(es), ${fortes} super. ${problema}`;
 }
 
 function sortear() {
-  const jogadores = V.lerJogadores(estado.nomes);
-  const k = Number($('qtd').value) || V.opcoesDeTimes(jogadores.length)[0];
-  estado.times = V.sortearTimes(jogadores, k);
+  const nomes = V.lerJogadores(estado.nomes);
+  const k = Number($('qtd').value);
+  estado.times = V.sortearTimes(nomes, estado.supers, k);
   mostrar('times');
 }
 
 function telaTimes() {
   $('erro-times').textContent = '';
   $('meta').value = estado.meta;
-  $('troca').value = estado.troca;
   $('times').replaceChildren(...estado.times.map((t) => el('div', { className: 'cartao' },
     el('input', { value: t.nome, ariaLabel: 'Nome do time', oninput(e) { t.nome = e.target.value; salvar(); } }),
     el('textarea', { rows: 5, value: t.jogadores.join('\n'), ariaLabel: 'Jogadores do time',
@@ -68,8 +87,12 @@ function gerar() {
     $('erro-times').textContent = `${errado.nome} está com ${errado.jogadores.length} jogador(es).`;
     return;
   }
+  const duplo = estado.times.find((t) => t.jogadores.filter((j) => estado.supers.includes(j)).length > 1);
+  if (duplo) {
+    $('erro-times').textContent = `${duplo.nome} está com mais de um super jogador.`;
+    return;
+  }
   estado.meta = Number($('meta').value);
-  estado.troca = Number($('troca').value);
   estado.rodadas = V.gerarChave(estado.times.length);
   mostrar('chave');
 }
@@ -127,10 +150,8 @@ function telaPlacar() {
       onclick() { p.pontos[lado]++; mostrar('placar'); } }),
     el('button', { textContent: '-1', className: 'secundario', disabled: p.pontos[lado] === 0,
       onclick() { p.pontos[lado]--; mostrar('placar'); } }))));
-  const soma = p.pontos[0] + p.pontos[1];
   $('aviso').textContent = vencedor !== null
-    ? `Fim de jogo: ${nomeDoTime(p.times[vencedor])} venceu!`
-    : estado.troca && soma && soma % estado.troca === 0 ? 'Troca de lado!' : '';
+    ? `Fim de jogo: ${nomeDoTime(p.times[vencedor])} venceu!` : '';
   $('confirmar').hidden = vencedor === null;
 }
 
@@ -138,8 +159,8 @@ $('nomes').oninput = () => { estado.nomes = $('nomes').value; salvar(); atualiza
 $('sortear').onclick = sortear;
 $('resortear').onclick = () => {
   const k = estado.times.length;
-  const jogadores = V.lerJogadores(estado.nomes);
-  estado.times = V.sortearTimes(jogadores, k);
+  const nomes = V.lerJogadores(estado.nomes);
+  estado.times = V.sortearTimes(nomes, estado.supers, k);
   mostrar('times');
 };
 $('voltar').onclick = () => mostrar('jogadores');

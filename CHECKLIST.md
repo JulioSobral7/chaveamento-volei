@@ -4,12 +4,13 @@
 - Vôlei de areia, times de 4 ou 5 jogadores
 - Lista com 12 a 20 nomes, em geral
 - Um jogo por confronto, até 15 ou 12, com 2 pontos de vantagem
+- Jogador ou super jogador; no máximo um super por time
+- Sem aviso de troca de lado
 - Hospedagem: GitHub Pages (HTML, CSS e JavaScript puros)
 
 ## A confirmar (o que o app faz hoje)
 - [ ] Formato do torneio (eliminatória simples, folgas sorteadas)
 - [ ] Acompanhamento ao vivo em vários celulares? (não, um aparelho só)
-- [ ] Troca de lado (aviso a cada 5 pontos, ajustável)
 - [ ] Há disputa de 3º lugar? (não)
 
 ## Estrutura
@@ -18,8 +19,8 @@
 
 ## Formação de equipes
 - [x] Cadastrar e remover jogadores
-- [x] Informar o nível de cada jogador (opcional)
-- [x] Sortear times de 4, equilibrando por nível
+- [x] Marcar super jogadores
+- [x] Sortear times de 4, com no máximo um super por time
 - [x] Ajustar times e nomes à mão
 
 ## Chaveamento
@@ -32,7 +33,6 @@
 - [x] Escolher partida até 15 ou 12
 - [x] Botões grandes de +1 e -1
 - [x] Detectar o fim da partida e confirmar o vencedor
-- [x] Avisar a troca de lado (ajustável)
 
 ## Resultado
 - [x] Tela de campeão

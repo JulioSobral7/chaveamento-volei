@@ -10,8 +10,12 @@
   <h1>Vôlei de Areia</h1>
 
   <section id="tela-jogadores">
-    <label for="nomes">Jogadores (um por linha; nível de 1 a 5 é opcional, ex.: <b>Ana, 5</b>)</label>
+    <label for="nomes">Jogadores (um por linha; pode colar a lista numerada)</label>
     <textarea id="nomes" rows="14"></textarea>
+    <fieldset id="campo-supers" hidden>
+      <legend>Marque os super jogadores (no máximo um por time)</legend>
+      <div id="supers"></div>
+    </fieldset>
     <p id="contagem" aria-live="polite"></p>
     <label id="campo-qtd" hidden>Quantidade de times <select id="qtd"></select></label>
     <button id="sortear" disabled>Sortear times</button>
@@ -22,9 +26,6 @@
     <div id="times" class="grade"></div>
     <p id="erro-times" class="erro" role="alert"></p>
     <label>Partida até <select id="meta"><option>12</option><option selected>15</option></select></label>
-    <label>Avisar troca de lado a cada
-      <select id="troca"><option value="0">não avisar</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select>
-      pontos</label>
     <button id="gerar">Gerar chaveamento</button>
     <button id="resortear" class="secundario">Sortear de novo</button>
     <button id="voltar" class="secundario">Voltar aos nomes</button>
