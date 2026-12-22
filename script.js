@@ -92,13 +92,55 @@ function telaEscolha() {
 function telaTimes() {
   $('erro-times').textContent = '';
   $('meta').value = estado.meta;
-  $('times').replaceChildren(...estado.times.map((t) => el('div', { className: 'cartao' },
-    el('input', { value: t.nome, ariaLabel: 'Nome do time', oninput(e) { t.nome = e.target.value; salvar(); } }),
-    el('textarea', { rows: 5, value: t.jogadores.join('\n'), ariaLabel: 'Jogadores do time',
-      oninput(e) {
-        t.jogadores = e.target.value.split('\n').map((n) => n.trim()).filter(Boolean);
-        salvar();
-      } }))));
+  $('times').replaceChildren(...estado.times.map((t, n) => {
+    const boxJogador = (nome, i) => {
+      const box = el('div', { className: 'jogador', onpointerdown: arrastar,
+        textContent: estado.supers.includes(nome) ? `${nome} (super)` : nome });
+      Object.assign(box.dataset, { t: n, i });
+      return box;
+    };
+    const cartao = el('div', { className: 'cartao' },
+      el('input', { value: t.nome, ariaLabel: 'Nome do time', oninput(e) { t.nome = e.target.value; salvar(); } }),
+      ...t.jogadores.map(boxJogador));
+    cartao.dataset.t = n;
+    return cartao;
+  }));
+}
+
+// Usa eventos de ponteiro porque o "arrastar e soltar" nativo falha em telas de toque.
+function arrastar(inicio) {
+  if (inicio.button !== 0) return;
+  inicio.preventDefault();
+  const box = inicio.currentTarget;
+  let alvo = null;
+  const mover = (e) => {
+    if (e.pointerId !== inicio.pointerId) return;
+    box.classList.add('arrastando');
+    box.style.transform = `translate(${e.clientX - inicio.clientX}px, ${e.clientY - inicio.clientY}px)`;
+    const sob = document.elementFromPoint(e.clientX, e.clientY);
+    alvo?.classList.remove('alvo');
+    alvo = sob?.closest('#times .jogador') || sob?.closest('#times .cartao') || null;
+    if (alvo === box) alvo = null;
+    alvo?.classList.add('alvo');
+  };
+  const soltar = (e) => {
+    if (e.pointerId !== inicio.pointerId) return;
+    removeEventListener('pointermove', mover);
+    removeEventListener('pointerup', soltar);
+    removeEventListener('pointercancel', soltar);
+    box.classList.remove('arrastando');
+    box.style.transform = '';
+    alvo?.classList.remove('alvo');
+    if (!alvo || e.type === 'pointercancel') return;
+    const posicao = (x) => ({ t: Number(x.dataset.t), i: x.dataset.i === undefined ? null : Number(x.dataset.i) });
+    const erro = V.trocar(estado.times, estado.supers, posicao(box), posicao(alvo));
+    salvar();
+    telaTimes();
+    $('erro-times').textContent = erro || '';
+  };
+  addEventListener('pointermove', mover);
+  addEventListener('pointerup', soltar);
+  addEventListener('pointercancel', soltar);
 }
 
 function gerar() {

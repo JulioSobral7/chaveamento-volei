@@ -53,6 +53,17 @@ for (let n = 12; n <= 20; n++) {
 assert.deepStrictEqual(V.montarEscolhidos(3, ['a', 'b', 'c', 'd']).map((t) => t.jogadores),
   [['a', 'd'], ['b'], ['c']]);
 
+const duplas = () => [{ jogadores: ['a', 'b', 'c', 'd', 'e'] }, { jogadores: ['f', 'g', 'h', 'i'] }];
+let t = duplas();
+assert.strictEqual(V.trocar(t, ['a', 'f'], { t: 0, i: 1 }, { t: 1, i: 1 }), null);
+assert.deepStrictEqual(t.map((x) => x.jogadores.join('')), ['agcde', 'fbhi']);
+t = duplas();
+assert.ok(V.trocar(t, ['a', 'f'], { t: 0, i: 0 }, { t: 1, i: 1 }));
+assert.ok(V.trocar(t, [], { t: 1, i: 0 }, { t: 0, i: null }));
+assert.deepStrictEqual(t, duplas());
+assert.strictEqual(V.trocar(t, [], { t: 0, i: 0 }, { t: 1, i: null }), null);
+assert.deepStrictEqual(t.map((x) => x.jogadores.join('')), ['bcde', 'fghia']);
+
 let recusou = false;
 try { V.sortearTimes(Array.from({ length: 12 }, (_, i) => 'J' + i), ['J0', 'J1', 'J2', 'J3'], 3); }
 catch { recusou = true; }

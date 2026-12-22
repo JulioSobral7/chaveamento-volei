@@ -62,6 +62,29 @@
     return livres.length >= faltamSupers;
   }
 
+  // Troca dois jogadores de time. Com destino.i nulo, só move para o outro time.
+  // Devolve o motivo quando recusa; nesse caso, nada muda.
+  function trocar(times, supers, origem, destino) {
+    if (origem.t === destino.t) return null;
+    const novos = times.map((t) => t.jogadores.slice());
+    const nome = novos[origem.t][origem.i];
+    if (destino.i === null) {
+      novos[origem.t].splice(origem.i, 1);
+      novos[destino.t].push(nome);
+      if (novos[origem.t].length < 4 || novos[destino.t].length > 5) {
+        return 'Cada time precisa ficar com 4 ou 5. Solte sobre um jogador para trocar.';
+      }
+    } else {
+      novos[origem.t][origem.i] = novos[destino.t][destino.i];
+      novos[destino.t][destino.i] = nome;
+    }
+    if (novos.some((t) => t.filter((j) => supers.includes(j)).length > 1)) {
+      return 'Essa troca deixaria dois super jogadores no mesmo time.';
+    }
+    times.forEach((t, i) => { t.jogadores = novos[i]; });
+    return null;
+  }
+
   // Eliminatória simples. Cada partida tem dois lados (índice do time ou null).
   function gerarChave(k, rand = Math.random) {
     let ordem = [1, 2];
@@ -126,7 +149,7 @@
     return true;
   }
 
-  const api = { lerJogadores, opcoesDeTimes, sortearTimes, montarEscolhidos, podeEscolher, gerarChave, ladoVencedor,
+  const api = { lerJogadores, opcoesDeTimes, sortearTimes, montarEscolhidos, podeEscolher, trocar, gerarChave, ladoVencedor,
     confirmarVencedor, podeReabrir, reabrir };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Volei = api;

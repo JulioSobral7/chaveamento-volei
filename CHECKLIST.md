@@ -21,7 +21,8 @@
 - [x] Cadastrar e remover jogadores
 - [x] Marcar super jogadores
 - [x] Sortear times de 4, com no máximo um super por time
-- [x] Ajustar times e nomes à mão
+- [x] Ajustar nomes dos times à mão
+- [x] Arrastar jogadores para trocar de time
 - [x] Escolher os times pela lista, um jogador por vez em rodízio
 
 ## Chaveamento
