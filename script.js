@@ -237,7 +237,8 @@ function telaPlacar() {
   $('info').textContent = `Rodada ${r + 1}: até ${estado.meta}, com 2 pontos de vantagem`;
   // Empate fica no meio; a vantagem empurra a frente para o lado de quem está atrás.
   const avanco = 50 + (p.pontos[0] - p.pontos[1]) / estado.meta * 50;
-  window.Raio.mover(Math.min(95, Math.max(5, avanco)) / 100);
+  if (vencedor === null) window.Raio.mover(Math.min(95, Math.max(5, avanco)) / 100);
+  else window.Raio.vencer(vencedor);
   document.querySelectorAll('.lado-placar').forEach((painel, lado) => {
     const parte = (classe) => painel.querySelector('.' + classe);
     parte('nome').textContent = nomeDoTime(p.times[lado]);

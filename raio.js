@@ -15,6 +15,9 @@
   let espera = 0;
   let anterior;
   let rodando = false;
+  let vitoria = null; // lado vencedor enquanto a tela de fim de jogo está aberta
+  let explodiu = false;
+  let ondas = [];
 
   function sortearFios() {
     for (const f of fios) {
@@ -37,6 +40,23 @@
     }
   }
 
+  // Ondas de choque e estilhaços a partir do ponto em que o raio bate na borda.
+  function explosao() {
+    const x = frente * canvas.width;
+    const y = canvas.height / 2;
+    ondas = [0, 1, 2].map((i) => ({ x, y, raio: -i * 90, cor: i === 1 ? '#fff' : CORES[vitoria] }));
+    for (let i = 0; i < 160; i++) {
+      const angulo = Math.random() * Math.PI * 2;
+      const forca = 4 + Math.random() * 16;
+      faiscas.push({ x, y, vx: Math.cos(angulo) * forca, vy: Math.sin(angulo) * forca, vida: 1,
+        cor: Math.random() < 0.25 ? '#ffd166' : CORES[vitoria] });
+    }
+    carga = 2.5;
+    canvas.parentElement.animate(
+      [0, -22, 20, -16, 12, -8, 4, 0].map((d) => ({ transform: `translate(${d}px, ${-d / 2}px) scale(1.06)` })),
+      { duration: 650 });
+  }
+
   function tracar(pontos, x, h, deslocamento, largura, cor, brilho) {
     ctx.beginPath();
     pontos.forEach((dx, i) => ctx.lineTo(x + deslocamento + dx * (1 + carga), (i / TRECHOS) * h));
@@ -48,14 +68,16 @@
   }
 
   function quadro(agora) {
-    if (canvas.parentElement.hidden) { rodando = false; faiscas = []; return; }
+    if (canvas.parentElement.hidden) { rodando = false; faiscas = []; ondas = []; vitoria = null; return; }
     // 1 passo = 1/60 s, para a velocidade ser a mesma em qualquer tela.
     const passo = agora && anterior ? Math.min((agora - anterior) / (1000 / 60), 3) : 1;
     anterior = agora;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
-    frente += (alvo - frente) * (1 - Math.pow(0.975, passo));
+    // Na vitória o empurrão é mais forte.
+    frente += (alvo - frente) * (1 - Math.pow(vitoria === null ? 0.975 : 0.93, passo));
+    if (vitoria !== null && !explodiu && Math.abs(alvo - frente) < 0.02) { explodiu = true; explosao(); }
     carga *= Math.pow(0.95, passo);
     const x = frente * w;
 
@@ -80,6 +102,20 @@
     tracar(fios[2].atual, x, h, 10, 2, '#ffc2a8', 12);
     tracar(fios[0].atual, x, h, 0, 4 + carga * 5, '#fff', 18);
 
+    ondas = ondas.filter((o) => o.raio < Math.max(w, h) * 1.2);
+    for (const o of ondas) {
+      o.raio += 18 * passo;
+      if (o.raio <= 0) continue;
+      ctx.globalAlpha = Math.max(0, 1 - o.raio / (Math.max(w, h) * 1.2));
+      ctx.strokeStyle = ctx.shadowColor = o.cor;
+      ctx.shadowBlur = 30;
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.raio, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
     ctx.shadowBlur = 8;
     ctx.lineWidth = 3;
     faiscas = faiscas.filter((f) => f.vida > 0);
@@ -101,6 +137,8 @@
   window.Raio = {
     // posicao: onde as duas energias se encontram, de 0 (esquerda) a 1 (direita).
     mover(posicao) {
+      vitoria = null;
+      ondas = [];
       alvo = posicao;
       if (semMovimento.matches) frente = posicao;
       if (!rodando) {
@@ -110,6 +148,16 @@
         sortearFios();
         requestAnimationFrame(quadro);
       }
+    },
+    // Empurra o raio até a borda do perdedor; a explosão acontece quando ele chega.
+    vencer(lado) {
+      const borda = lado === 0 ? 0.98 : 0.02;
+      if (vitoria === lado) return;
+      this.mover(rodando ? alvo : 0.5);
+      alvo = borda;
+      vitoria = lado;
+      explodiu = false;
+      if (semMovimento.matches) { frente = borda; explodiu = true; }
     },
     // Descarga do lado que acabou de pontuar.
     explodir(lado) {

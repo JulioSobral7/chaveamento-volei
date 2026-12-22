@@ -40,6 +40,7 @@
 - [x] Detectar o fim da partida e confirmar o vencedor
 
 ## Resultado
+- [x] Efeito de vitória: raio empurrado até a borda e explosão
 - [x] Tela de campeão
 - [x] Botão para começar um novo torneio
 
