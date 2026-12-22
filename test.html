@@ -13,6 +13,10 @@ try {
 assert.deepStrictEqual(V.lerJogadores('1. Ana\n\n2 - Bia, 5\nCaio'),
   [{ nome: 'Ana', nivel: 3 }, { nome: 'Bia', nivel: 5 }, { nome: 'Caio', nivel: 3 }]);
 
+assert.deepStrictEqual(
+  V.lerJogadores('3. Gilberto ✅\n8. Antonio✅ \n13. Edvaldo  \n15. thi').map((j) => j.nome),
+  ['Gilberto', 'Antonio', 'Edvaldo', 'thi']);
+
 for (let n = 12; n <= 20; n++) {
   const jogadores = Array.from({ length: n }, (_, i) => ({ nome: 'J' + i, nivel: 1 + (i % 5) }));
   assert.ok(V.opcoesDeTimes(n).length > 0);

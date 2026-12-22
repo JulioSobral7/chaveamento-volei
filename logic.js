@@ -12,7 +12,9 @@
   // Um nome por linha. Aceita "1. Ana", "2 - Bia" e nível opcional: "Caio, 5".
   function lerJogadores(texto) {
     return texto.split('\n').map((linha) => {
-      let nome = linha.trim().replace(/^\d+\s*[.)\-–]\s*/, '');
+      // Tira emojis (ex.: ✅) e caracteres invisíveis que vêm do WhatsApp.
+      const limpa = linha.replace(/[\p{Extended_Pictographic}\p{Cf}\uFE0F]/gu, '');
+      let nome = limpa.trim().replace(/^\d+\s*[.)\-–]\s*/, '');
       let nivel = 3;
       const m = nome.match(/^(.*?)\s*[,;]\s*([1-5])$/);
       if (m) { nome = m[1]; nivel = Number(m[2]); }
