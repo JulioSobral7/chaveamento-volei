@@ -9,6 +9,9 @@ h1 { text-align: center; color: #fff; font-size: 2.4rem; font-style: italic; tex
 section:not(#tela-placar) { background: #fffdf5e6; border: 3px solid #2b2140; border-radius: 20px; padding: 16px;
   box-shadow: 6px 6px 0 #2b214055; }
 #tela-jogadores { max-width: 560px; margin: 0 auto; }
+/* Quadro translúcido na tela inicial, para a rede da foto aparecer. */
+section#tela-jogadores:not(#tela-placar) { background: #fffdf599; }
+#nomes { background: #fff9; }
 .atleta { display: none; position: fixed; bottom: 0; z-index: -1; width: min(34vw, 300px); pointer-events: none;
   animation: balancar 2.4s ease-in-out infinite alternate; }
 .atleta.esquerda { left: 0; }
