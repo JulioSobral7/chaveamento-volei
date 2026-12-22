@@ -2,7 +2,7 @@ const V = window.Volei;
 const $ = (id) => document.getElementById(id);
 const CHAVE_SALVA = 'volei-areia';
 
-let estado = { tela: 'jogadores', nomes: '', times: [], rodadas: [], supers: [], meta: 15, atual: null };
+let estado = { tela: 'jogadores', nomes: '', times: [], rodadas: [], supers: [], escolhas: [], k: 0, meta: 15, atual: null };
 try {
   estado = { ...estado, ...JSON.parse(localStorage.getItem(CHAVE_SALVA)) };
 } catch { /* sem dados salvos ou armazenamento bloqueado */ }
@@ -21,8 +21,8 @@ function el(tag, props = {}, ...filhos) {
 function mostrar(tela) {
   estado.tela = tela;
   salvar();
-  for (const t of ['jogadores', 'times', 'chave', 'placar']) $('tela-' + t).hidden = t !== tela;
-  ({ jogadores: telaJogadores, times: telaTimes, chave: telaChave, placar: telaPlacar })[tela]();
+  for (const t of ['jogadores', 'escolha', 'times', 'chave', 'placar']) $('tela-' + t).hidden = t !== tela;
+  ({ jogadores: telaJogadores, escolha: telaEscolha, times: telaTimes, chave: telaChave, placar: telaPlacar })[tela]();
 }
 
 function telaJogadores() {
@@ -54,7 +54,7 @@ function atualizarBotao(nomes) {
   $('qtd').replaceChildren(...opcoes.map((k) => el('option', { textContent: k })));
   if (opcoes.includes(anterior)) $('qtd').value = anterior;
   $('campo-qtd').hidden = opcoes.length < 2;
-  $('sortear').disabled = opcoes.length === 0 || Boolean(repetido);
+  $('sortear').disabled = $('escolher').disabled = opcoes.length === 0 || Boolean(repetido);
   let problema = '';
   if (repetido) problema = `Nome repetido: ${repetido}. Diferencie, por exemplo com o sobrenome.`;
   else if (!porTamanho.length) problema = 'Não dá para formar pelo menos 2 times de 4 ou 5.';
@@ -67,6 +67,26 @@ function sortear() {
   const k = Number($('qtd').value);
   estado.times = V.sortearTimes(nomes, estado.supers, k);
   mostrar('times');
+}
+
+function telaEscolha() {
+  const nomes = V.lerJogadores(estado.nomes);
+  const { k, escolhas, supers } = estado;
+  const acabou = escolhas.length === nomes.length;
+  const vez = escolhas.length % k;
+  const rotulo = (n) => (supers.includes(n) ? `${n} (super)` : n);
+  $('vez').textContent = acabou ? 'Times completos'
+    : `Vez do Time ${vez + 1} (faltam ${nomes.length - escolhas.length})`;
+  $('disponiveis').replaceChildren(...nomes.filter((n) => !escolhas.includes(n)).map((n) => el('button', {
+    textContent: rotulo(n),
+    disabled: !V.podeEscolher(nomes, supers, k, escolhas, n),
+    onclick() { estado.escolhas.push(n); mostrar('escolha'); } })));
+  $('escolhidos').replaceChildren(...V.montarEscolhidos(k, escolhas).map((t, i) => el('div',
+    { className: 'cartao' + (!acabou && i === vez ? ' da-vez' : '') },
+    el('strong', { textContent: t.nome }),
+    ...t.jogadores.map((j) => el('div', { textContent: rotulo(j) })))));
+  $('revisar').hidden = !acabou;
+  $('desfazer').disabled = escolhas.length === 0;
 }
 
 function telaTimes() {
@@ -157,6 +177,17 @@ function telaPlacar() {
 
 $('nomes').oninput = () => { estado.nomes = $('nomes').value; salvar(); atualizarContagem(); };
 $('sortear').onclick = sortear;
+$('escolher').onclick = () => {
+  estado.k = Number($('qtd').value);
+  estado.escolhas = [];
+  mostrar('escolha');
+};
+$('desfazer').onclick = () => { estado.escolhas.pop(); mostrar('escolha'); };
+$('cancelar').onclick = () => mostrar('jogadores');
+$('revisar').onclick = () => {
+  estado.times = V.montarEscolhidos(estado.k, estado.escolhas);
+  mostrar('times');
+};
 $('resortear').onclick = () => {
   const k = estado.times.length;
   const nomes = V.lerJogadores(estado.nomes);

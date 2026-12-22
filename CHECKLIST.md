@@ -22,6 +22,7 @@
 - [x] Marcar super jogadores
 - [x] Sortear times de 4, com no máximo um super por time
 - [x] Ajustar times e nomes à mão
+- [x] Escolher os times pela lista, um jogador por vez em rodízio
 
 ## Chaveamento
 - [x] Gerar a chave a partir dos times

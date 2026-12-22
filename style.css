@@ -12,6 +12,7 @@ button.secundario { background: #e4ddc8; color: #1f2933; }
 fieldset { border: 1px solid #d5cdb4; border-radius: 8px; margin: 12px 0; }
 #supers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 #supers label { margin: 6px 0; }
+.cartao.da-vez { outline: 3px solid #0b6e8f; }
 .erro, #aviso { color: #b23a1d; font-weight: bold; }
 .grade { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .cartao { background: #fff; border-radius: 8px; padding: 12px; }

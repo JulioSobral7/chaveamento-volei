@@ -30,6 +30,29 @@ for (let n = 12; n <= 20; n++) {
     }
   }
 }
+// Escolha manual: sempre há uma opção válida e o resultado respeita as regras.
+for (let n = 12; n <= 20; n++) {
+  const nomes = Array.from({ length: n }, (_, i) => 'J' + i);
+  for (const k of V.opcoesDeTimes(n)) {
+    for (let fortes = 0; fortes <= k; fortes++) {
+      const supers = nomes.slice(0, fortes);
+      for (let vez = 0; vez < 50; vez++) {
+        const escolhas = [];
+        while (escolhas.length < n) {
+          const validas = nomes.filter((j) => V.podeEscolher(nomes, supers, k, escolhas, j));
+          assert.ok(validas.length > 0, `sem opção: n=${n} k=${k} supers=${fortes}`);
+          escolhas.push(validas[Math.floor(Math.random() * validas.length)]);
+        }
+        const times = V.montarEscolhidos(k, escolhas);
+        assert.ok(times.every((t) => t.jogadores.length === 4 || t.jogadores.length === 5));
+        assert.ok(times.every((t) => t.jogadores.filter((j) => supers.includes(j)).length <= 1));
+      }
+    }
+  }
+}
+assert.deepStrictEqual(V.montarEscolhidos(3, ['a', 'b', 'c', 'd']).map((t) => t.jogadores),
+  [['a', 'd'], ['b'], ['c']]);
+
 let recusou = false;
 try { V.sortearTimes(Array.from({ length: 12 }, (_, i) => 'J' + i), ['J0', 'J1', 'J2', 'J3'], 3); }
 catch { recusou = true; }

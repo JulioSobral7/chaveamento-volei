@@ -43,6 +43,25 @@
     return times.map((t, i) => ({ nome: 'Time ' + (i + 1), jogadores: embaralhar(t, rand) }));
   }
 
+  // Escolha em rodízio: Time 1, 2, ..., k e volta ao 1.
+  function montarEscolhidos(k, escolhas) {
+    return Array.from({ length: k }, (_, i) => (
+      { nome: 'Time ' + (i + 1), jogadores: escolhas.filter((_, p) => p % k === i) }));
+  }
+
+  // Recusa escolhas que quebrariam, agora ou no fim, a regra de um super por time.
+  function podeEscolher(nomes, supers, k, escolhas, nome) {
+    if (!nomes.includes(nome) || escolhas.includes(nome)) return false;
+    const depois = [...escolhas, nome];
+    const times = montarEscolhidos(k, depois);
+    const qtdSupers = (t) => t.jogadores.filter((j) => supers.includes(j)).length;
+    if (times.some((t) => qtdSupers(t) > 1)) return false;
+    const faltamSupers = nomes.filter((j) => supers.includes(j) && !depois.includes(j)).length;
+    const livres = times.filter((t, i) => qtdSupers(t) === 0 &&
+      t.jogadores.length < Math.floor(nomes.length / k) + (i < nomes.length % k ? 1 : 0));
+    return livres.length >= faltamSupers;
+  }
+
   // Eliminatória simples. Cada partida tem dois lados (índice do time ou null).
   function gerarChave(k, rand = Math.random) {
     let ordem = [1, 2];
@@ -107,7 +126,7 @@
     return true;
   }
 
-  const api = { lerJogadores, opcoesDeTimes, sortearTimes, gerarChave, ladoVencedor,
+  const api = { lerJogadores, opcoesDeTimes, sortearTimes, montarEscolhidos, podeEscolher, gerarChave, ladoVencedor,
     confirmarVencedor, podeReabrir, reabrir };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Volei = api;

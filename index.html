@@ -19,6 +19,16 @@
     <p id="contagem" aria-live="polite"></p>
     <label id="campo-qtd" hidden>Quantidade de times <select id="qtd"></select></label>
     <button id="sortear" disabled>Sortear times</button>
+    <button id="escolher" disabled>Escolher times</button>
+  </section>
+
+  <section id="tela-escolha" hidden>
+    <h2 id="vez" aria-live="polite"></h2>
+    <div id="disponiveis"></div>
+    <div id="escolhidos" class="grade"></div>
+    <button id="revisar" hidden>Revisar times</button>
+    <button id="desfazer" class="secundario">Desfazer última escolha</button>
+    <button id="cancelar" class="secundario">Voltar aos nomes</button>
   </section>
 
   <section id="tela-times" hidden>
