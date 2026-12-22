@@ -245,6 +245,7 @@ function telaPlacar() {
     parte('pontos').textContent = p.pontos[lado];
     painel.classList.toggle('venceu', vencedor === lado);
     parte('mais').disabled = vencedor !== null;
+    parte('mais').ariaLabel = `Ponto para ${nomeDoTime(p.times[lado])}`;
     parte('mais').onclick = () => { p.pontos[lado]++; mostrar('placar'); animarPonto(painel); window.Raio.explodir(lado);
       window.Som.ponto();
       if (V.ladoVencedor(p.pontos, estado.meta) !== null) window.Som.apito();

@@ -56,10 +56,16 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 .lado-placar .nome { font-size: 1.4rem; font-weight: bold; overflow-wrap: anywhere; }
 .lado-placar .pontos { flex: 1; display: grid; place-items: center;
   font-size: min(28vw, 36vh); font-weight: 900; line-height: 1; }
-.lado-placar button { width: 100%; margin: 4px 0; text-shadow: none; }
-.lado-placar .mais { font-size: 2rem; padding: 24px; background: #fff; color: #111; font-weight: bold; }
-.lado-placar .menos { background: #0008; }
-.lado-placar .mais:active { transform: scale(.94); }
+/* A metade inteira marca ponto: um botão invisível cobre o lado, e só o -1 fica por cima dele. */
+.lado-placar .mais { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0;
+  border-radius: 0; background: transparent; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lado-placar .mais:not(:disabled):active { transform: none; background: #ffffff26; }
+.lado-placar .mais:focus-visible { outline: 4px solid #fff; outline-offset: -6px; }
+.lado-placar .menos { position: relative; z-index: 2; width: 100%; margin: 4px 0; background: #0008;
+  text-shadow: none; touch-action: manipulation; }
+/* As faixas de cima e de baixo não bloqueiam o toque, só os seus botões. */
+#info, #rodape { pointer-events: none; }
+#rodape button { pointer-events: auto; }
 #batalha { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lado-placar.venceu { box-shadow: inset 0 0 0 8px #ffd166; }
 .lado-placar.venceu .pontos { animation: festejar .7s ease-in-out infinite alternate; }
