@@ -1,25 +1,14 @@
 * { box-sizing: border-box; }
-/* Praia: foto fixa enquanto a página rola (crédito no rodapé). */
-html { min-height: 100%; background: #1c4f8a; }
+/* Praia: céu, mar e areia desenhados, fixos enquanto a página rola. */
+html { min-height: 100%; background: #f6c453; }
 body { margin: 0 auto; max-width: 960px; min-height: 100vh; padding: 16px; font-family: system-ui, sans-serif; color: #1f2933; }
-body::before { content: ''; position: fixed; inset: 0; z-index: -2; background: url(praia.jpg) center bottom / cover no-repeat; }
-.credito { width: fit-content; margin: 16px auto 0; padding: 2px 8px; border-radius: 6px; background: #000a; color: #fff; font-size: .75rem; }
-.credito a { color: inherit; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -2; background:
+  radial-gradient(circle at 12% 12%, #fff6b0 0 34px, #ffd93d 36px 52px, #ffd93d55 54px 80px, transparent 82px),
+  linear-gradient(180deg, #3fb8ef 0%, #c6efff 46%, #13a3b5 46%, #4fd0cf 58%, #ffe9a8 58%, #f6c453 100%); }
 h1 { text-align: center; color: #fff; font-size: 2.4rem; font-style: italic; text-shadow: 3px 3px 0 #e5402f, 6px 6px 0 #1d6fe0; }
 section:not(#tela-placar) { background: #fffdf5e6; border: 3px solid #2b2140; border-radius: 20px; padding: 16px;
   box-shadow: 6px 6px 0 #2b214055; }
 #tela-jogadores { max-width: 560px; margin: 0 auto; }
-/* Quadro translúcido na tela inicial, para a rede da foto aparecer. */
-section#tela-jogadores:not(#tela-placar) { background: #fffdf599; }
-#nomes { background: #fff9; }
-.atleta { display: none; position: fixed; bottom: 0; z-index: -1; width: min(34vw, 300px); pointer-events: none;
-  animation: balancar 2.4s ease-in-out infinite alternate; }
-.atleta.esquerda { left: 0; }
-.atleta.direita { right: 0; animation-delay: -1.2s; }
-body[data-tela="jogadores"] .atleta { display: block; }
-body[data-tela="jogadores"] { padding-bottom: 240px; }
-@keyframes balancar { to { transform: translateY(-14px); } }
-@media (min-width: 900px) { body[data-tela="jogadores"] { padding-bottom: 16px; } .atleta { width: min(24vw, 340px); } }
 #som { position: fixed; z-index: 20; top: 8px; right: 8px; margin: 0; padding: 8px 12px; background: #fffd; color: #000; }
 [hidden] { display: none !important; }
 label { display: block; margin: 12px 0; }
@@ -77,6 +66,5 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 @keyframes festejar { to { transform: scale(1.15) rotate(4deg); color: #ffd166; } }
 .voa { position: absolute; left: 50%; top: 45%; font-size: 3rem; font-weight: 900; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-  .atleta { animation: none; }
   .lado-placar .pontos { animation: none !important; transition: none; }
 }
