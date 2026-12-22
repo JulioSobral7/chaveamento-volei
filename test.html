@@ -76,23 +76,33 @@ assert.strictEqual(V.ladoVencedor([16, 14], 15), 0);
 assert.strictEqual(V.ladoVencedor([10, 12], 12), 1);
 
 for (let k = 2; k <= 8; k++) {
-  const rodadas = V.gerarChave(k);
-  let jogos = 0;
-  rodadas.forEach((rodada, r) => rodada.forEach((p, i) => {
-    if (p.folga) return;
-    assert.ok(!p.times.includes(null), `k=${k}: partida sem time`);
-    p.pontos = [15, 3];
-    assert.ok(V.confirmarVencedor(rodadas, r, i, 15));
-    jogos++;
-  }));
-  assert.strictEqual(jogos, k - 1);
+  const rodadas = V.gerarTabela(k);
+  const pares = rodadas.flat().map((p) => p.times.join('-'));
+  assert.strictEqual(pares.length, k * (k - 1) / 2);
+  assert.strictEqual(new Set(pares).size, pares.length);
+  for (const rodada of rodadas) {
+    const times = rodada.flatMap((p) => p.times);
+    assert.strictEqual(new Set(times).size, times.length);
+  }
 }
+assert.deepStrictEqual(V.gerarTabela(4).map((r) => r.map((p) => p.times.map((t) => t + 1).join('x'))),
+  [['1x2', '3x4'], ['1x3', '2x4'], ['1x4', '2x3']]);
 
-const chave = V.gerarChave(4);
-chave[0][0].pontos = [12, 2];
-V.confirmarVencedor(chave, 0, 0, 12);
-assert.ok(V.reabrir(chave, 0, 0));
-assert.strictEqual(chave[1][0].times[0], null);
+const jogar = (rodadas, placares) => rodadas.flat().forEach((p, i) => {
+  p.pontos = placares[i];
+  assert.ok(V.confirmarVencedor(p, 15));
+});
+let torneio = V.gerarTabela(3);
+assert.deepStrictEqual(V.campeoes(3, torneio), []);
+// Jogos: 2x3, 1x3, 1x2. Cada time vence um, o saldo desempata.
+jogar(torneio, [[15, 5], [10, 15], [15, 13]]);
+assert.deepStrictEqual(torneio.flat().map((p) => p.times.join('')), ['12', '02', '01']);
+assert.deepStrictEqual(V.classificacao(3, torneio).map((l) => l.t), [1, 0, 2]);
+assert.deepStrictEqual(V.campeoes(3, torneio), [1]);
+torneio = V.gerarTabela(3);
+jogar(torneio, [[15, 10], [10, 15], [15, 10]]);
+assert.strictEqual(V.campeoes(3, torneio).length, 3);
+
 document.getElementById('saida').textContent = 'Todos os testes passaram';
 } catch (e) { document.getElementById('saida').textContent = 'ERRO: ' + e.message; }
 </script>

@@ -36,7 +36,7 @@
     <div id="times" class="grade"></div>
     <p id="erro-times" class="erro" role="alert"></p>
     <label>Partida até <select id="meta"><option>12</option><option selected>15</option></select></label>
-    <button id="gerar">Gerar chaveamento</button>
+    <button id="gerar">Gerar jogos</button>
     <button id="resortear" class="secundario">Sortear de novo</button>
     <button id="voltar" class="secundario">Voltar aos nomes</button>
   </section>
@@ -44,6 +44,8 @@
   <section id="tela-chave" hidden>
     <div id="campeao" hidden></div>
     <div id="chave"></div>
+    <h2>Classificação</h2>
+    <table id="tabela"></table>
     <button id="novo" class="secundario">Novo torneio</button>
   </section>
 
@@ -52,7 +54,7 @@
     <div id="placar"></div>
     <p id="aviso" aria-live="assertive"></p>
     <button id="confirmar" hidden>Confirmar vencedor</button>
-    <button id="fechar" class="secundario">Voltar à chave</button>
+    <button id="fechar" class="secundario">Voltar aos jogos</button>
   </section>
 
   <script src="logic.js"></script>

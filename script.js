@@ -7,6 +7,11 @@ try {
   estado = { ...estado, ...JSON.parse(localStorage.getItem(CHAVE_SALVA)) };
 } catch { /* sem dados salvos ou armazenamento bloqueado */ }
 
+// Torneios salvos no formato antigo (eliminatória) são descartados; os times ficam.
+if (estado.rodadas.flat().some((p) => 'folga' in p)) {
+  Object.assign(estado, { rodadas: [], atual: null, tela: 'times' });
+}
+
 function salvar() {
   try { localStorage.setItem(CHAVE_SALVA, JSON.stringify(estado)); } catch { /* segue sem salvar */ }
 }
@@ -155,48 +160,44 @@ function gerar() {
     return;
   }
   estado.meta = Number($('meta').value);
-  estado.rodadas = V.gerarChave(estado.times.length);
+  estado.rodadas = V.gerarTabela(estado.times.length);
   mostrar('chave');
 }
 
-const nomeDoTime = (i) => (i === null ? 'A definir' : estado.times[i].nome || `Time ${i + 1}`);
-
-function nomeDaRodada(r) {
-  const faltam = estado.rodadas.length - r;
-  return ['Final', 'Semifinal', 'Quartas de final'][faltam - 1] || `Rodada ${r + 1}`;
-}
+const nomeDoTime = (i) => estado.times[i].nome || `Time ${i + 1}`;
 
 function cartaoPartida(p, r, i) {
   const cartao = el('div', { className: 'cartao' });
   p.times.forEach((t, lado) => {
-    if (p.folga && t === null) return;
     cartao.append(el('div', { className: 'lado' + (p.vencedor === lado ? ' venceu' : '') },
       el('span', { textContent: nomeDoTime(t) }),
-      el('span', { textContent: p.folga ? '' : p.pontos[lado] })));
-    if (t !== null) cartao.append(el('small', { textContent: estado.times[t].jogadores.join(', ') }));
+      el('span', { textContent: p.pontos[lado] })),
+    el('small', { textContent: estado.times[t].jogadores.join(', ') }));
   });
-  const abrir = () => { estado.atual = [r, i]; mostrar('placar'); };
-  if (p.folga) {
-    cartao.append(el('small', { textContent: 'Folga: avança direto' }));
-  } else if (p.vencedor === null && !p.times.includes(null)) {
-    cartao.append(el('button', { textContent: 'Marcar placar', onclick: abrir }));
-  } else if (V.podeReabrir(estado.rodadas, r, i)) {
-    cartao.append(el('button', { textContent: 'Corrigir', className: 'secundario',
-      onclick() { V.reabrir(estado.rodadas, r, i); abrir(); } }));
-  }
+  const corrigir = p.vencedor !== null;
+  cartao.append(el('button', { textContent: corrigir ? 'Corrigir' : 'Marcar placar',
+    className: corrigir ? 'secundario' : '',
+    onclick() { p.vencedor = null; estado.atual = [r, i]; mostrar('placar'); } }));
   return cartao;
 }
 
 function telaChave() {
   $('chave').replaceChildren(...estado.rodadas.map((rodada, r) => el('div', { className: 'rodada' },
-    el('h2', { textContent: nomeDaRodada(r) }),
+    el('h2', { textContent: `Rodada ${r + 1}` }),
     ...rodada.map((p, i) => cartaoPartida(p, r, i)))));
-  const final = estado.rodadas.at(-1)[0];
-  $('campeao').hidden = final.vencedor === null;
-  if (final.vencedor !== null) {
-    const t = final.times[final.vencedor];
-    $('campeao').replaceChildren('🏆 Campeão', el('strong', { textContent: nomeDoTime(t) }),
-      estado.times[t].jogadores.join(', '));
+
+  const k = estado.times.length;
+  const linha = (tag, valores) => el('tr', {}, ...valores.map((v) => el(tag, { textContent: v })));
+  $('tabela').replaceChildren(linha('th', ['#', 'Time', 'Jogos', 'Vitórias', 'Saldo']),
+    ...V.classificacao(k, estado.rodadas).map((l, i) =>
+      linha('td', [i + 1, nomeDoTime(l.t), l.jogos, l.vitorias, l.pro - l.contra])));
+
+  const primeiros = V.campeoes(k, estado.rodadas);
+  $('campeao').hidden = primeiros.length === 0;
+  if (primeiros.length) {
+    $('campeao').replaceChildren(primeiros.length > 1 ? 'Empate em 1º lugar' : '🏆 Campeão',
+      el('strong', { textContent: primeiros.map(nomeDoTime).join(' e ') }),
+      primeiros.length > 1 ? '' : estado.times[primeiros[0]].jogadores.join(', '));
   }
 }
 
@@ -204,7 +205,7 @@ function telaPlacar() {
   const [r, i] = estado.atual;
   const p = estado.rodadas[r][i];
   const vencedor = V.ladoVencedor(p.pontos, estado.meta);
-  $('info').textContent = `${nomeDaRodada(r)}: até ${estado.meta}, com 2 pontos de vantagem`;
+  $('info').textContent = `Rodada ${r + 1}: até ${estado.meta}, com 2 pontos de vantagem`;
   $('placar').replaceChildren(...p.times.map((t, lado) => el('div', { className: 'cartao' },
     el('div', { textContent: nomeDoTime(t) }),
     el('div', { className: 'pontos', textContent: p.pontos[lado] }),
@@ -240,7 +241,8 @@ $('voltar').onclick = () => mostrar('jogadores');
 $('gerar').onclick = gerar;
 $('fechar').onclick = () => mostrar('chave');
 $('confirmar').onclick = () => {
-  V.confirmarVencedor(estado.rodadas, ...estado.atual, estado.meta);
+  const [r, i] = estado.atual;
+  V.confirmarVencedor(estado.rodadas[r][i], estado.meta);
   mostrar('chave');
 };
 $('novo').onclick = () => {

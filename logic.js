@@ -85,37 +85,51 @@
     return null;
   }
 
-  // Eliminatória simples. Cada partida tem dois lados (índice do time ou null).
-  function gerarChave(k, rand = Math.random) {
-    let ordem = [1, 2];
-    while (ordem.length < k) {
-      const total = ordem.length * 2 + 1;
-      ordem = ordem.flatMap((s) => [s, total - s]);
+  // Todos contra todos: cada time enfrenta cada um dos outros uma vez.
+  function gerarTabela(k) {
+    let rodadas;
+    if (k === 4) {
+      rodadas = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
+    } else {
+      // Método do círculo; com número ímpar, um time descansa por rodada.
+      const roda = [...Array(k).keys()];
+      if (k % 2) roda.push(null);
+      rodadas = Array.from({ length: roda.length - 1 }, () => {
+        const jogos = [];
+        for (let i = 0; i < roda.length / 2; i++) {
+          const par = [roda[i], roda[roda.length - 1 - i]];
+          if (!par.includes(null)) jogos.push(par.sort((a, b) => a - b));
+        }
+        roda.splice(1, 0, roda.pop());
+        return jogos;
+      });
     }
-    const times = embaralhar([...Array(k).keys()], rand);
-    const vagas = ordem.map((s) => (s <= k ? times[s - 1] : null));
-    const nova = (a, b) => ({ times: [a, b], pontos: [0, 0], vencedor: null, folga: false });
-    const rodadas = [[]];
-    for (let i = 0; i < vagas.length; i += 2) {
-      const p = nova(vagas[i], vagas[i + 1]);
-      if (p.times.includes(null)) {
-        p.folga = true;
-        p.vencedor = p.times[0] === null ? 1 : 0;
-      }
-      rodadas[0].push(p);
-    }
-    while (rodadas[rodadas.length - 1].length > 1) {
-      rodadas.push(Array.from({ length: rodadas[rodadas.length - 1].length / 2 }, () => nova(null, null)));
-    }
-    rodadas[0].forEach((p, i) => { if (p.folga) avancar(rodadas, 0, i); });
-    return rodadas;
+    return rodadas.map((jogos) => jogos.map((times) => ({ times, pontos: [0, 0], vencedor: null })));
   }
 
-  function avancar(rodadas, r, i) {
-    const p = rodadas[r][i];
-    if (r + 1 < rodadas.length) {
-      rodadas[r + 1][Math.floor(i / 2)].times[i % 2] = p.times[p.vencedor];
+  // Ordena por vitórias, depois saldo de pontos, depois pontos feitos.
+  const comparar = (a, b) => b.vitorias - a.vitorias ||
+    (b.pro - b.contra) - (a.pro - a.contra) || b.pro - a.pro;
+
+  function classificacao(k, rodadas) {
+    const linhas = Array.from({ length: k }, (_, t) => ({ t, jogos: 0, vitorias: 0, pro: 0, contra: 0 }));
+    for (const p of rodadas.flat()) {
+      if (p.vencedor === null) continue;
+      p.times.forEach((t, lado) => {
+        linhas[t].jogos++;
+        linhas[t].vitorias += p.vencedor === lado ? 1 : 0;
+        linhas[t].pro += p.pontos[lado];
+        linhas[t].contra += p.pontos[1 - lado];
+      });
     }
+    return linhas.sort(comparar);
+  }
+
+  // Times no primeiro lugar; vazio enquanto faltar jogo. Mais de um significa empate.
+  function campeoes(k, rodadas) {
+    if (rodadas.flat().some((p) => p.vencedor === null)) return [];
+    const linhas = classificacao(k, rodadas);
+    return linhas.filter((l) => comparar(l, linhas[0]) === 0).map((l) => l.t);
   }
 
   // Lado que venceu (0 ou 1), ou null. Precisa chegar à meta e abrir 2 pontos.
@@ -124,33 +138,15 @@
     return a > b ? 0 : 1;
   }
 
-  function confirmarVencedor(rodadas, r, i, meta) {
-    const p = rodadas[r][i];
-    const lado = ladoVencedor(p.pontos, meta);
-    if (lado === null || p.vencedor !== null) return false;
-    p.vencedor = lado;
-    avancar(rodadas, r, i);
+  function confirmarVencedor(partida, meta) {
+    const lado = ladoVencedor(partida.pontos, meta);
+    if (lado === null || partida.vencedor !== null) return false;
+    partida.vencedor = lado;
     return true;
   }
 
-  // Só dá para corrigir um resultado se a partida seguinte ainda não começou.
-  function podeReabrir(rodadas, r, i) {
-    const p = rodadas[r][i];
-    if (p.folga || p.vencedor === null) return false;
-    if (r + 1 >= rodadas.length) return true;
-    const seguinte = rodadas[r + 1][Math.floor(i / 2)];
-    return seguinte.vencedor === null && seguinte.pontos[0] + seguinte.pontos[1] === 0;
-  }
-
-  function reabrir(rodadas, r, i) {
-    if (!podeReabrir(rodadas, r, i)) return false;
-    rodadas[r][i].vencedor = null;
-    if (r + 1 < rodadas.length) rodadas[r + 1][Math.floor(i / 2)].times[i % 2] = null;
-    return true;
-  }
-
-  const api = { lerJogadores, opcoesDeTimes, sortearTimes, montarEscolhidos, podeEscolher, trocar, gerarChave, ladoVencedor,
-    confirmarVencedor, podeReabrir, reabrir };
+  const api = { lerJogadores, opcoesDeTimes, sortearTimes, montarEscolhidos, podeEscolher, trocar, gerarTabela, ladoVencedor,
+    confirmarVencedor, classificacao, campeoes };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Volei = api;
 })(this);

@@ -5,13 +5,14 @@
 - Lista com 12 a 20 nomes, em geral
 - Um jogo por confronto, até 15 ou 12, com 2 pontos de vantagem
 - Jogador ou super jogador; no máximo um super por time
+- Todos contra todos: cada time enfrenta todos os outros
 - Sem aviso de troca de lado
 - Hospedagem: GitHub Pages (HTML, CSS e JavaScript puros)
 
 ## A confirmar (o que o app faz hoje)
-- [ ] Formato do torneio (eliminatória simples, folgas sorteadas)
+- [ ] Desempate (vitórias, saldo, pontos feitos; persistindo, empate)
+- [ ] Haverá final depois da fase de todos contra todos? (não)
 - [ ] Acompanhamento ao vivo em vários celulares? (não, um aparelho só)
-- [ ] Há disputa de 3º lugar? (não)
 
 ## Estrutura
 - [x] Criar `index.html`, `style.css` e `script.js`
@@ -26,10 +27,9 @@
 - [x] Escolher os times pela lista, um jogador por vez em rodízio
 
 ## Chaveamento
-- [x] Gerar a chave a partir dos times
-- [x] Tratar número ímpar de times (folgas)
-- [x] Mostrar a chave na tela
-- [x] Avançar o vencedor automaticamente
+- [x] Gerar os jogos, todos contra todos
+- [x] Mostrar os jogos por rodada
+- [x] Mostrar a classificação
 
 ## Placar
 - [x] Escolher partida até 15 ou 12
