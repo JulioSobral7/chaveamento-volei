@@ -220,10 +220,9 @@ function animarPonto(painel) {
   painel.querySelector('.pontos').animate(
     [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }],
     { duration: 350, easing: 'ease-out' });
-  // A tela inteira treme e o lado que pontuou dá um clarão.
+  // A tela inteira treme.
   $('tela-placar').animate(
     [0, -14, 12, -8, 5, 0].map((x) => ({ transform: `translateX(${x}px) scale(1.03)` })), { duration: 350 });
-  painel.animate([{ filter: 'brightness(2.2)' }, { filter: 'brightness(1)' }], { duration: 450, easing: 'ease-out' });
   const voa = el('span', { className: 'voa', textContent: '+1' });
   painel.append(voa);
   voa.animate([{ transform: 'translate(-50%, 0)', opacity: 1 }, { transform: 'translate(-50%, -160px)', opacity: 0 }],

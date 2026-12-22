@@ -59,7 +59,7 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 /* A metade inteira marca ponto: um botão invisível cobre o lado, e só o -1 fica por cima dele. */
 .lado-placar .mais { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0;
   border-radius: 0; background: transparent; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.lado-placar .mais:not(:disabled):active { transform: none; background: #ffffff26; }
+.lado-placar .mais:not(:disabled):active { transform: none; }
 .lado-placar .mais:focus-visible { outline: 4px solid #fff; outline-offset: -6px; }
 .lado-placar .menos { position: relative; z-index: 2; width: 100%; margin: 4px 0; background: #0008;
   text-shadow: none; touch-action: manipulation; }
