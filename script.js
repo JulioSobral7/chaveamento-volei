@@ -217,7 +217,7 @@ function animarPonto(painel) {
     { duration: 700, easing: 'ease-out' }).onfinish = () => voa.remove();
 }
 
-// Atualiza os painéis sem recriá-los, para a frente de fogo se mover de forma contínua.
+// Atualiza os painéis sem recriá-los, para a frente de energia se mover de forma contínua.
 function telaPlacar() {
   const [r, i] = estado.atual;
   const p = estado.rodadas[r][i];
@@ -225,14 +225,14 @@ function telaPlacar() {
   $('info').textContent = `Rodada ${r + 1}: até ${estado.meta}, com 2 pontos de vantagem`;
   // Empate fica no meio; a vantagem empurra a frente para o lado de quem está atrás.
   const avanco = 50 + (p.pontos[0] - p.pontos[1]) / estado.meta * 50;
-  window.Fogo.mover(Math.min(95, Math.max(5, avanco)) / 100);
+  window.Raio.mover(Math.min(95, Math.max(5, avanco)) / 100);
   document.querySelectorAll('.lado-placar').forEach((painel, lado) => {
     const parte = (classe) => painel.querySelector('.' + classe);
     parte('nome').textContent = nomeDoTime(p.times[lado]);
     parte('pontos').textContent = p.pontos[lado];
     painel.classList.toggle('venceu', vencedor === lado);
     parte('mais').disabled = vencedor !== null;
-    parte('mais').onclick = () => { p.pontos[lado]++; mostrar('placar'); animarPonto(painel); window.Fogo.explodir(lado); };
+    parte('mais').onclick = () => { p.pontos[lado]++; mostrar('placar'); animarPonto(painel); window.Raio.explodir(lado); };
     parte('menos').disabled = p.pontos[lado] === 0;
     parte('menos').onclick = () => { p.pontos[lado]--; mostrar('placar'); };
   });
