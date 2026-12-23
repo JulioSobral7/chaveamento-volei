@@ -27,10 +27,12 @@ fieldset { border: 1px solid #d5cdb4; border-radius: 8px; margin: 12px 0; }
 #supers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 #supers label { margin: 6px 0; }
 .cartao.da-vez { outline: 3px solid #0b6e8f; }
-.jogador { padding: 10px; margin: 6px 0; border: 1px solid #d5cdb4; border-radius: 8px;
-  background: #fdf6e3; cursor: grab; user-select: none; touch-action: none; }
-.jogador.arrastando { position: relative; z-index: 1; opacity: .85; pointer-events: none; cursor: grabbing; }
-.jogador.alvo, .cartao.alvo { outline: 3px dashed #0b6e8f; }
+#times { grid-template-columns: repeat(auto-fit, minmax(130px, 200px)); justify-content: center; }
+#times input { text-align: center; }
+.jogador { display: block; width: fit-content; min-width: 110px; max-width: 100%; margin: 6px auto; padding: 8px 14px;
+  border: 1px solid #d5cdb4; border-radius: 8px; background: #fdf6e3; color: inherit; font-weight: normal;
+  overflow-wrap: anywhere; }
+.jogador.selecionado { background: #ffd166; outline: 3px solid #0b6e8f; }
 table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 12px; }
 th, td { padding: 8px; text-align: center; border-bottom: 1px solid #e4ddc8; }
 th:nth-child(2), td:nth-child(2) { text-align: left; }

@@ -74,7 +74,7 @@
       novos[origem.t].splice(origem.i, 1);
       novos[destino.t].push(nome);
       if (novos[origem.t].length < 4 || novos[destino.t].length > 5) {
-        return 'Cada time precisa ficar com 4 ou 5. Solte sobre um jogador para trocar.';
+        return 'Cada time precisa ficar com 4 ou 5. Toque em um jogador para trocar.';
       }
     } else {
       novos[origem.t][origem.i] = novos[destino.t][destino.i];

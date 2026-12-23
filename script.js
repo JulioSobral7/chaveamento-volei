@@ -25,6 +25,7 @@ function el(tag, props = {}, ...filhos) {
 
 function mostrar(tela) {
   estado.tela = tela;
+  if (tela !== 'times') selecionado = null;
   document.body.dataset.tela = tela;
   salvar();
   for (const t of ['jogadores', 'escolha', 'times', 'chave', 'placar']) $('tela-' + t).hidden = t !== tela;
@@ -84,6 +85,7 @@ function sortear() {
   const k = quantidadeDeTimes(opcoesPara(nomes));
   estado.times = V.sortearTimes(nomes, estado.supers, k);
   window.Som.sorteio();
+  selecionado = null;
   mostrar('times');
 }
 
@@ -107,58 +109,39 @@ function telaEscolha() {
   $('desfazer').disabled = escolhas.length === 0;
 }
 
+// Jogador marcado para troca na tela de times: { t, i } ou null.
+let selecionado = null;
+
 function telaTimes() {
   $('erro-times').textContent = '';
   $('meta').value = estado.meta;
   $('times').replaceChildren(...estado.times.map((t, n) => {
     const boxJogador = (nome, i) => {
-      const box = el('div', { className: 'jogador', onpointerdown: arrastar,
-        textContent: estado.supers.includes(nome) ? `${nome} (super)` : nome });
-      Object.assign(box.dataset, { t: n, i });
-      return box;
+      const marcado = selecionado?.t === n && selecionado.i === i;
+      return el('button', { className: marcado ? 'jogador selecionado' : 'jogador',
+        ariaPressed: String(marcado),
+        textContent: estado.supers.includes(nome) ? `${nome} (super)` : nome,
+        onclick(e) { e.stopPropagation(); clicarTime(n, i); } });
     };
-    const cartao = el('div', { className: 'cartao' },
+    return el('div', { className: 'cartao',
+      onclick(e) { if (e.target.tagName !== 'INPUT') clicarTime(n, null); } },
       el('input', { value: t.nome, ariaLabel: 'Nome do time', oninput(e) { t.nome = e.target.value; salvar(); } }),
       ...t.jogadores.map(boxJogador));
-    cartao.dataset.t = n;
-    return cartao;
   }));
 }
 
-// Usa eventos de ponteiro porque o "arrastar e soltar" nativo falha em telas de toque.
-function arrastar(inicio) {
-  if (inicio.button !== 0) return;
-  inicio.preventDefault();
-  const box = inicio.currentTarget;
-  let alvo = null;
-  const mover = (e) => {
-    if (e.pointerId !== inicio.pointerId) return;
-    box.classList.add('arrastando');
-    box.style.transform = `translate(${e.clientX - inicio.clientX}px, ${e.clientY - inicio.clientY}px)`;
-    const sob = document.elementFromPoint(e.clientX, e.clientY);
-    alvo?.classList.remove('alvo');
-    alvo = sob?.closest('#times .jogador') || sob?.closest('#times .cartao') || null;
-    if (alvo === box) alvo = null;
-    alvo?.classList.add('alvo');
-  };
-  const soltar = (e) => {
-    if (e.pointerId !== inicio.pointerId) return;
-    removeEventListener('pointermove', mover);
-    removeEventListener('pointerup', soltar);
-    removeEventListener('pointercancel', soltar);
-    box.classList.remove('arrastando');
-    box.style.transform = '';
-    alvo?.classList.remove('alvo');
-    if (!alvo || e.type === 'pointercancel') return;
-    const posicao = (x) => ({ t: Number(x.dataset.t), i: x.dataset.i === undefined ? null : Number(x.dataset.i) });
-    const erro = V.trocar(estado.times, estado.supers, posicao(box), posicao(alvo));
+// Primeiro toque marca o jogador; o segundo troca com outro, ou muda de time se for no espaço do cartão.
+// i é null quando o toque foi no cartão, fora dos nomes.
+function clicarTime(t, i) {
+  let erro = '';
+  if (selecionado && selecionado.t !== t) {
+    erro = V.trocar(estado.times, estado.supers, selecionado, { t, i }) || '';
+    selecionado = null;
     salvar();
-    telaTimes();
-    $('erro-times').textContent = erro || '';
-  };
-  addEventListener('pointermove', mover);
-  addEventListener('pointerup', soltar);
-  addEventListener('pointercancel', soltar);
+  } else if (i === null) return;
+  else selecionado = selecionado?.i === i ? null : { t, i };
+  telaTimes();
+  $('erro-times').textContent = erro;
 }
 
 function gerar() {
@@ -281,6 +264,7 @@ $('resortear').onclick = () => {
   const nomes = V.lerJogadores(estado.nomes);
   estado.times = V.sortearTimes(nomes, estado.supers, k);
   window.Som.sorteio();
+  selecionado = null;
   mostrar('times');
 };
 $('voltar').onclick = () => mostrar('jogadores');
