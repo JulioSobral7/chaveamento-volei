@@ -134,12 +134,12 @@ function telaTimes() {
 // i é null quando o toque foi no cartão, fora dos nomes.
 function clicarTime(t, i) {
   let erro = '';
-  if (selecionado && selecionado.t !== t) {
+  if (selecionado && (selecionado.t !== t || (i !== null && i !== selecionado.i))) {
     erro = V.trocar(estado.times, estado.supers, selecionado, { t, i }) || '';
     selecionado = null;
     salvar();
   } else if (i === null) return;
-  else selecionado = selecionado?.i === i ? null : { t, i };
+  else selecionado = selecionado ? null : { t, i };
   telaTimes();
   $('erro-times').textContent = erro;
 }

@@ -65,6 +65,11 @@ assert.ok(V.trocar(t, ['a', 'f'], { t: 0, i: 0 }, { t: 1, i: 1 }));
 assert.ok(V.trocar(t, [], { t: 1, i: 0 }, { t: 0, i: null }));
 assert.deepStrictEqual(t, duplas());
 assert.strictEqual(V.trocar(t, [], { t: 0, i: 0 }, { t: 1, i: null }), null);
+{
+  const mesmo = [{ jogadores: ['a', 'b', 'c', 'd'] }];
+  assert.strictEqual(V.trocar(mesmo, [], { t: 0, i: 0 }, { t: 0, i: 2 }), null);
+  assert.strictEqual(mesmo[0].jogadores.join(''), 'cbad');
+}
 assert.deepStrictEqual(t.map((x) => x.jogadores.join('')), ['bcde', 'fghia']);
 
 let recusou = false;

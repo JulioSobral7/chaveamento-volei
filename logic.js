@@ -67,7 +67,13 @@
   // Troca dois jogadores de time. Com destino.i nulo, só move para o outro time.
   // Devolve o motivo quando recusa; nesse caso, nada muda.
   function trocar(times, supers, origem, destino) {
-    if (origem.t === destino.t) return null;
+    if (origem.t === destino.t) {
+      if (destino.i !== null) {
+        const j = times[origem.t].jogadores;
+        [j[origem.i], j[destino.i]] = [j[destino.i], j[origem.i]];
+      }
+      return null;
+    }
     const novos = times.map((t) => t.jogadores.slice());
     const nome = novos[origem.t][origem.i];
     if (destino.i === null) {
