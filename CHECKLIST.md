@@ -53,8 +53,8 @@
 
 ## Publicação
 - [ ] Testar no computador e no celular
-- [ ] Tornar o repositório público (exigido pelo Pages no plano gratuito)
-- [ ] Ativar o GitHub Pages
+- [x] Tornar o repositório público (exigido pelo Pages no plano gratuito)
+- [x] Ativar o GitHub Pages
 
 ## Testes
 - Abrir `test.html` no navegador
